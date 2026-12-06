@@ -139,8 +139,8 @@ button:disabled {
     position: absolute;
     top: 8px;
     left: 50%;
-    width: 84px;
-    height: 84px;
+    width: 96px;
+    height: 96px;
     transform: translateX(-50%);
     pointer-events: none;
 }
@@ -151,6 +151,7 @@ button:disabled {
     height: 100%;
     object-fit: contain;
 }
+
 
 /* Top-right controls */
 
@@ -700,10 +701,10 @@ button:disabled {
     }
 
     .stage-logo {
-        top: 58px;
-        width: 60px;
-        height: 60px;
-    }
+    top: 58px;
+    width: 68px;
+    height: 68px;
+}
 
     .stage-logo svg {
         width: 56px;
