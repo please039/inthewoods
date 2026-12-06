@@ -1,0 +1,388 @@
+  @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: #073b43;
+            color: #fffaf0;
+            font-family: 'Patrick Hand', cursive;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        /* Full page */
+        .page {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background: #073b43;
+        }
+
+        /* Announcement bar - same as Lobby */
+        .announcement-bar {
+            min-height: 44px;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            background: #2b1509;
+            color: #fffaf0;
+            text-align: center;
+        }
+
+        .announcement-icon {
+            width: 22px;
+            line-height: 1;
+     
+        }
+
+        .announcement-bar p {
+            font-size: 18px;
+            line-height: 1.3;
+        }
+
+        /* Main area - same background as Lobby */
+        .main {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: calc(100vh - 88px);
+            min-height: calc(100dvh - 88px);
+            padding: clamp(28px, 4vh, 48px) clamp(24px, 6vw, 90px);
+            background:
+                linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)),
+                url("/image/camp.jpg") center / cover no-repeat;
+        }
+
+        /* Content width */
+        .main-content {
+            width: min(1100px, 100%);
+            margin: 0 auto;
+        }
+
+        /* Page heading */
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .page-heading h1 {
+            margin: 0;
+            font-size: clamp(28px, 4vw, 42px);
+            letter-spacing: 2px;
+            line-height: 1.2;
+        }
+
+        .back-link {
+            flex-shrink: 0;
+            color: #fffaf0;
+            font-size: 18px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Search */
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 28px;
+            padding: 0 18px;
+            border: 2px solid #2b1509;
+            border-radius: 3px;
+            background: #fffaf0;
+            color: #173c3d;
+            box-shadow: 4px 4px 0 #2b1509;
+        }
+
+        .search-box svg {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .search-box input {
+            width: 100%;
+            min-width: 0;
+            padding: 14px 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: #173c3d;
+            font-size: 18px;
+        }
+
+        .search-box input::placeholder {
+            color: #687b78;
+        }
+
+        /* Room list */
+        .room-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        /* Room card */
+        .room-card {
+            position: relative;
+            min-width: 0;
+            padding: 24px;
+            border: 2px solid #2b1509;
+            border-radius: 3px;
+            background: rgba(255, 250, 240, 0.94);
+            color: #2b1509;
+            box-shadow: 5px 5px 0 #2b1509;
+        }
+
+        .room-name {
+            margin: 0 0 18px;
+            overflow-wrap: anywhere;
+            font-size: clamp(24px, 3vw, 34px);
+            line-height: 1.2;
+        }
+
+        .owner-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            margin-bottom: 22px;
+        }
+
+        .owner-avatar {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 2px solid #2b1509;
+            border-radius: 50%;
+            background: #e8d3ae;
+            object-fit: cover;
+        }
+
+        .owner-details {
+            min-width: 0;
+        }
+
+        .owner-label {
+            margin: 0 0 4px;
+            color: #725b48;
+            font-size: 14px;
+        }
+
+        .owner-name {
+            margin: 0;
+            overflow-wrap: anywhere;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .room-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .member-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2b1509;
+            font-size: 18px;
+            white-space: nowrap;
+        }
+
+        .member-count svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .join-button {
+            padding: 11px 22px;
+            border: 2px solid #2b1509;
+            border-radius: 3px;
+            background: #fffaf0;
+            color: #5b2c12;
+            box-shadow: 3px 3px 0 #2b1509;
+            font-size: 18px;
+            cursor: pointer;
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.15s ease,
+                background-color 0.15s ease;
+        }
+
+        .join-button:hover {
+            background: #f2e6d1;
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #2b1509;
+        }
+
+        .join-button:disabled {
+            opacity: 0.55;
+            cursor: wait;
+            transform: none;
+            box-shadow: 3px 3px 0 #2b1509;
+        }
+
+        /* Locked room icon */
+        .room-lock {
+            position: absolute;
+            right: 24px;
+            bottom: 82px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #725b48;
+            font-size: 14px;
+        }
+
+        .room-lock svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .status-message {
+            grid-column: 1 / -1;
+            margin: 12px 0;
+            color: #fffaf0;
+            font-size: 20px;
+            text-align: center;
+        }
+
+       /* Footer */
+.home-footer,
+.page-footer {
+    min-height: 44px;
+    padding: 8px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    background: #2b1509;
+    color: #fffaf0;
+    font-size: 16px;
+}
+
+.home-footer .contact-link,
+.page-footer .contact-link {
+    font: inherit;
+    text-decoration: underline;
+}
+
+/* Social icons: Discord, LINE, Instagram */
+.social-icons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    color: #fffaf0;
+}
+
+.social-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+        /* Tablet */
+        @media (max-width: 800px) {
+            .main {
+                padding-inline: 28px;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .announcement-bar {
+                padding: 8px 12px;
+                gap: 8px;
+            }
+
+            .announcement-bar p {
+                font-size: 15px;
+            }
+
+            .main {
+                min-height: auto;
+                padding: 28px 20px 36px;
+            }
+
+            .page-heading {
+                gap: 12px;
+            }
+
+            .page-heading h1 {
+                font-size: 28px;
+            }
+
+            .back-link {
+                font-size: 16px;
+            }
+
+            .room-list {
+                grid-template-columns: 1fr;
+            }
+
+            .room-card {
+                padding: 20px;
+            }
+
+            .room-lock {
+                right: 20px;
+                bottom: 78px;
+            }
+
+            .home-footer {
+                gap: 10px 14px;
+                font-size: 15px;
+            }
+        }
+
+        /* Short screens */
+        @media (max-height: 650px) and (min-width: 601px) {
+            .main {
+                min-height: 560px;
+                padding-block: 20px;
+            }
+        }

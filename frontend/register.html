@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | INTHEWOODS</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/auth.js" defer></script>
+</head>
+
+<body class="auth-modal-page">
+    <iframe class="auth-background" src="/" title="INTHEWOODS Home"></iframe>
+    <div class="auth-backdrop"></div>
+
+    <main class="auth-modal">
+        <header class="auth-modal-header">
+            <h1>REGISTER</h1>
+            <a class="auth-close" href="/" aria-label="Close registration">×</a>
+        </header>
+
+        <section class="auth-modal-content">
+            <form id="registerForm">
+                <label for="registerUsername">USERNAME</label>
+                <input
+                    id="registerUsername"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="registerDisplayName">DISPLAY NAME</label>
+                <input
+                    id="registerDisplayName"
+                    name="displayName"
+                    type="text"
+                    autocomplete="nickname"
+                    required
+                >
+
+                <label for="registerPassword">PASSWORD</label>
+                <input
+                    id="registerPassword"
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+                <p class="field-note">Use at least 8 characters.</p>
+
+                <button type="submit">CREATE ACCOUNT</button>
+                <p id="registerMessage" class="form-message" aria-live="polite"></p>
+            </form>
+
+            <p class="auth-switch">
+                Already registered?
+                <a href="/login">Log in</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

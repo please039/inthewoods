@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | INTHEWOODS</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/auth.js" defer></script>
+</head>
+
+<body class="auth-modal-page">
+    <iframe class="auth-background" src="/" title="INTHEWOODS Home"></iframe>
+    <div class="auth-backdrop"></div>
+
+    <main class="auth-modal">
+        <header class="auth-modal-header">
+            <h1>LOG IN</h1>
+            <a class="auth-close" href="/" aria-label="Close login">×</a>
+        </header>
+
+        <section class="auth-modal-content">
+            <form id="loginForm">
+                <label for="loginUsername">USERNAME</label>
+                <input
+                    id="loginUsername"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="loginPassword">PASSWORD</label>
+                <input
+                    id="loginPassword"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">LOG IN</button>
+                <p id="loginMessage" class="form-message" aria-live="polite"></p>
+            </form>
+
+            <p class="auth-switch">
+                New here?
+                <a href="/register">Create an account</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

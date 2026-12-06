@@ -1,0 +1,548 @@
+/* =========================
+   Base
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    font-family: "Mali", sans-serif;
+}
+
+/* =========================
+   Home Page
+========================= */
+
+.home-page {
+    min-height: 100vh;
+    color: #fffaf0;
+    background: #0c1209;
+}
+
+.home-container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #0c1209;
+}
+
+/* Announcement */
+
+.announcement {
+    min-height: 52px;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #2b1408;
+    text-align: center;
+}
+
+.announcement p {
+    font-size: clamp(13px, 1vw, 16px);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.announcement-icon {
+    color: #fffaf0;
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* Main Content */
+
+.home-content {
+    width: min(100% - 48px, 1360px);
+    margin: 0 auto;
+    padding: 20px 0 30px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+/* Logo */
+
+.home-logo {
+    height: 90px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.home-logo img {
+    display: block;
+    width: 130px;
+    max-width: 100%;
+    max-height: 100px;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Main Two-Column Layout */
+
+.home-main {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.8fr);
+    gap: 48px;
+    align-items: center;
+}
+
+/* Login / Register Buttons */
+
+.home-account {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.online-count {
+    margin-bottom: 2px;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.home-button {
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fffaf0;
+    color: #5a2a0e;
+    font-family: "Patrick Hand", "Mali", sans-serif;
+    font-size: clamp(24px, 2vw, 30px);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.home-button:hover {
+    background: #eadfca;
+    transform: translateY(-2px);
+}
+
+
+.website-title {
+    margin-top: 8px;
+    margin-bottom: 15px;
+    margin-left: 60px;
+    font-size: clamp(1px, 1.5vw,23px);
+    font-weight: 600;
+    text-align: left;
+}
+/* Website Introduction */
+
+.home-intro {
+    min-width: 0;
+}
+
+/* Video */
+
+.video-slot {
+    display: block;
+    width: 90%;
+    aspect-ratio: 16 / 9;
+    margin: 0 auto;
+    object-fit: contain;
+    background: #080808;
+    border: 1px solid #1c1c1c;
+}
+
+/* Advertisement Areas */
+
+.advertisement-grid {
+    margin-top: 42px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.advertisement {
+    min-width: 0;
+    min-height: 240px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fffaf0;
+    color: #111;
+    font-family: "Mali", sans-serif;
+    font-size: clamp(18px, 1.8vw, 25px);
+    text-align: center;
+}
+
+/* Footer */
+.home-footer,
+.page-footer {
+    min-height: 44px;
+    padding: 8px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    background: #2b1509;
+    color: #fffaf0;
+    font-size: 16px;
+}
+
+.home-footer .contact-link,
+.page-footer .contact-link {
+    font: inherit;
+    text-decoration: underline;
+}
+
+/* Social icons: Discord, LINE, Instagram */
+.social-icons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    color: #fffaf0;
+}
+
+.social-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* =========================
+   Login / Register Modal
+========================= */
+
+.auth-modal-page {
+    min-height: 100vh;
+    overflow: hidden;
+    background: #0c1209;
+}
+
+/* Home page behind the modal */
+
+.auth-background {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
+}
+
+/* Dark overlay */
+
+.auth-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.48);
+}
+
+/* Modal Window */
+
+.auth-modal {
+    position: fixed;
+    z-index: 10;
+    top: 50%;
+    left: 50%;
+    width: min(400px, calc(100vw - 32px));
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translate(-50%, -50%);
+    border: 3px solid #111;
+    border-radius: 14px;
+    background: #fff;
+    color: #111;
+}
+
+/* Modal Header */
+
+.auth-modal-header {
+    min-height: 62px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: #4b3528;
+    border-bottom: 3px solid #111;
+}
+
+.auth-modal-header h1 {
+    color: #fffaf0;
+    font-family: "Patrick Hand", "Mali", sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* Close Button */
+
+.auth-close {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    transform: translateY(-50%);
+    color: #ef4444;
+    font-family: Arial, sans-serif;
+    font-size: 48px;
+    font-weight: 300;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.auth-close:hover {
+    color: #ff7777;
+}
+
+/* Form Area */
+
+.auth-modal-content {
+    padding: 16px 12px 20px;
+}
+
+.auth-modal form {
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-modal label {
+    margin: 0 0 6px;
+    color: #111;
+    font-family: "Patrick Hand", "Mali", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.auth-modal input {
+    width: 100%;
+    height: 44px;
+    margin-bottom: 14px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: #d9d9d9;
+    color: #111;
+    font-family: "Mali", sans-serif;
+    font-size: 16px;
+}
+
+.auth-modal input:focus {
+    outline: 2px solid #4b3528;
+}
+
+/* Submit Button */
+
+.auth-modal button {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    min-height: 52px;
+    margin: 6px auto 0;
+    padding: 10px 16px;
+    box-sizing: border-box;
+    border: 2px solid #111;
+    border-radius: 0;
+    background: #fffaf0;
+    color: #5a2a0e;
+    font-family: "Patrick Hand", "Mali", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.auth-modal button:hover {
+    background: #eadfca;
+}
+
+.auth-modal button:hover {
+    background: #eadfca;
+}
+.auth-modal button:hover {
+    background: #eadfca;
+}
+
+/* Form Messages */
+
+.field-note {
+    margin: -8px 0 12px;
+    color: #555;
+    font-size: 12px;
+}
+
+.form-message {
+    min-height: 20px;
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.form-message.success {
+    color: #286b2d;
+}
+
+.form-message.error {
+    color: #b42318;
+}
+
+/* Switch Between Login and Register */
+
+.auth-switch {
+    margin-top: 16px;
+    color: #555;
+    font-size: 13px;
+    text-align: center;
+}
+
+.auth-switch a {
+    color: #7c332f;
+    text-decoration: underline;
+}
+
+/* =========================
+   Responsive Home
+========================= */
+
+@media (max-width: 900px) {
+    .home-content {
+        width: min(100% - 36px, 720px);
+    }
+
+    .home-main {
+        grid-template-columns: minmax(220px, 0.75fr) minmax(0, 1.5fr);
+        gap: 28px;
+    }
+
+    .home-button {
+        min-height: 58px;
+    }
+
+    .advertisement-grid {
+        gap: 16px;
+    }
+
+    .advertisement {
+        min-height: 190px;
+    }
+}
+
+/* Tablet and Mobile */
+
+@media (max-width: 680px) {
+    .home-content {
+        width: min(100% - 32px, 520px);
+        padding: 16px 0 24px;
+    }
+
+    .home-logo {
+        height: 95px;
+        margin-bottom: 16px;
+    }
+
+    .home-logo img {
+        width: 110px;
+        max-height: 85px;
+    }
+
+    .home-main {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .home-account {
+        gap: 14px;
+    }
+
+    .online-count {
+        text-align: left;
+    }
+
+    .home-button {
+        min-height: 56px;
+        font-size: 25px;
+    }
+
+    .home-intro h2 {
+        font-size: 19px;
+    }
+
+    .advertisement-grid {
+        margin-top: 30px;
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .advertisement {
+        min-height: 160px;
+        font-size: 20px;
+    }
+
+    .home-footer {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+}
+
+/* Small Mobile */
+
+@media (max-width: 480px) {
+    .announcement {
+        padding: 10px 12px;
+    }
+
+    .announcement p {
+        font-size: 12px;
+    }
+
+    .advertisement {
+        min-height: 130px;
+    }
+
+    .auth-modal {
+        width: calc(100vw - 24px);
+    }
+
+    .auth-modal-header {
+        min-height: 56px;
+    }
+
+    .auth-modal-header h1 {
+        font-size: 22px;
+    }
+
+    .auth-modal-content {
+        padding: 14px 12px 18px;
+    }
+
+    .auth-modal input {
+        height: 42px;
+    }
+}

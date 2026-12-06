@@ -1,0 +1,461 @@
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #073b43;
+    color: #fffaf0;
+    font-family: 'Patrick Hand', cursive;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Full page */
+.create-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: #073b43;
+}
+
+/* Announcement bar */
+.announcement-bar {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #2b1509;
+    color: #fffaf0;
+    text-align: center;
+}
+
+.announcement-bar p {
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.announcement-icon {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+}
+
+/* Main area */
+.main-content {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: calc(100vh - 88px);
+    min-height: calc(100dvh - 88px);
+    padding: 32px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)),
+        url("/image/camp.jpg") center / cover no-repeat;
+}
+
+/* Create panel */
+.create-panel {
+    position: relative;
+    width: min(100%, 1045px);
+    min-height: 615px;
+    padding: 16px 72px 32px;
+    border: 2px solid #2b1509;
+    border-radius: 15px;
+    background: #fffaf0;
+    box-shadow: 5px 5px 0 #2b1509;
+}
+
+.panel-title {
+    margin: 0 auto 38px;
+    text-align: center;
+    color: #572607;
+    font-size: clamp(32px, 4vw, 43px);
+    line-height: 1.25;
+}
+
+/* Back button */
+.back-button {
+    position: absolute;
+    top: 17px;
+    left: 30px;
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    color: #000;
+}
+
+.back-button svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* Name */
+.name-field {
+    min-height: 108px;
+    padding: 16px 48px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    border: 2px solid #2b1509;
+    background: #fff;
+}
+
+.name-field label,
+.field-label {
+    color: #572607;
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: bold;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.name-field input {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    padding: 0 4px;
+    border: 0;
+    border-bottom: 4px solid #572607;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    color: #241208;
+    font-size: 28px;
+}
+
+/* Password */
+.password-section {
+    margin-top: 38px;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.password-boxes {
+    display: flex;
+    gap: 26px;
+}
+
+.password-digit {
+    width: 154px;
+    height: 84px;
+    border: 2px solid #2b1509;
+    border-radius: 0;
+    outline: none;
+    background: #fff;
+    color: #241208;
+    text-align: center;
+    font-size: 35px;
+}
+
+.password-digit:focus,
+.max-user-row input:focus {
+    outline: 3px solid rgba(87, 38, 7, 0.2);
+    outline-offset: 2px;
+}
+
+/* Max user and next button */
+.max-user-section {
+    margin-top: 48px;
+}
+
+.max-user-row {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.max-user-row input {
+    width: 330px;
+    height: 108px;
+    padding: 12px;
+    border: 2px solid #2b1509;
+    border-radius: 0;
+    outline: none;
+    background: #fff;
+    color: #241208;
+    text-align: center;
+    font-size: 32px;
+}
+
+.users-icon {
+    width: 62px;
+    height: 48px;
+    color: #572607;
+}
+
+.next-button {
+    width: 160px;
+    height: 92px;
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    border: 2px solid #2b1509;
+    border-radius: 50px;
+    background: #fffaf0;
+    color: #000;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.next-button svg {
+    width: 64px;
+    height: 64px;
+}
+
+.next-button:hover {
+    background: #eee5d5;
+    transform: translateX(3px);
+}
+
+.next-button:active {
+    transform: translateX(1px);
+}
+
+.next-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.form-message {
+    min-height: 24px;
+    margin-top: 8px;
+    color: #8a2d1b;
+    font-size: 18px;
+}
+
+/* Footer */
+.home-footer,
+.page-footer {
+    min-height: 44px;
+    padding: 8px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    background: #2b1509;
+    color: #fffaf0;
+    font-size: 16px;
+}
+
+.home-footer .contact-link,
+.page-footer .contact-link {
+    font: inherit;
+    text-decoration: underline;
+}
+
+/* Social icons: Discord, LINE, Instagram */
+.social-icons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    color: #fffaf0;
+}
+
+.social-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Laptop and smaller screens */
+@media (max-width: 900px) {
+    .create-panel {
+        min-height: auto;
+        padding: 72px 30px 28px;
+    }
+
+    .panel-title {
+        margin-bottom: 28px;
+    }
+
+    .back-button {
+        top: 14px;
+        left: 20px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .name-field {
+        padding: 14px 22px;
+        gap: 16px;
+    }
+
+    .password-boxes {
+        gap: 14px;
+    }
+
+    .password-digit {
+        width: 25%;
+        min-width: 0;
+        height: 72px;
+    }
+
+    .max-user-row {
+        gap: 18px;
+    }
+
+    .max-user-row input {
+        width: min(40%, 250px);
+        height: 90px;
+    }
+
+    .next-button {
+        width: 120px;
+        height: 76px;
+    }
+
+    .next-button svg {
+        width: 52px;
+        height: 52px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 560px) {
+    .announcement-bar {
+        min-height: 44px;
+        gap: 8px;
+        padding: 8px 12px;
+    }
+
+    .announcement-bar p {
+        font-size: 15px;
+    }
+
+    .announcement-icon {
+        width: 22px;
+        height: 22px;
+    }
+
+    .main-content {
+        min-height: auto;
+        padding: 20px 12px;
+    }
+
+    .create-panel {
+        padding: 66px 18px 22px;
+        border-radius: 12px;
+    }
+
+    .panel-title {
+        font-size: 30px;
+        margin-bottom: 22px;
+    }
+
+    .name-field {
+        min-height: 76px;
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .name-field label,
+    .field-label {
+        font-size: 23px;
+    }
+
+    .name-field input {
+        height: 38px;
+        font-size: 20px;
+        border-bottom-width: 3px;
+    }
+
+    .password-section {
+        margin-top: 28px;
+    }
+
+    .password-boxes {
+        gap: 9px;
+    }
+
+    .password-digit {
+        height: 60px;
+        font-size: 26px;
+    }
+
+    .max-user-section {
+        margin-top: 32px;
+    }
+
+    .max-user-row {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .max-user-row input {
+        width: calc(100% - 60px);
+        height: 78px;
+    }
+
+    .users-icon {
+        width: 46px;
+        height: 38px;
+    }
+
+    .next-button {
+        width: 100%;
+        height: 64px;
+        margin: 6px 0 0;
+    }
+
+    .next-button svg {
+        width: 44px;
+        height: 44px;
+    }
+
+    .page-footer {
+        min-height: 44px;
+        gap: 10px 14px;
+        font-size: 15px;
+    }
+
+    .contact-link {
+        font-size: 15px;
+    }
+
+    .social-icons {
+        gap: 14px;
+    }
+}
