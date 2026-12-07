@@ -44,7 +44,7 @@ let hasJoinedVoice = false;
 let localAudioStream = null;
 let isStartingVoice = false;
 
-// ป้องกันไม่ให้ระบบออกจากห้องซ้ำหลายครั้ง
+// ป้องกันไม่ให้ออกจากห้องซ้ำหลายครั้ง
 let isLeavingRoom = false;
 
 // WebRTC
@@ -953,7 +953,6 @@ function renderMembers(members) {
         );
     });
 
-    // ใช้จำนวนสมาชิกสูงสุดที่โหลดมาจากข้อมูลห้อง
     memberCountElement.textContent =
         `${currentMembers.length}/${roomMaxMembers}`;
 }
@@ -990,7 +989,6 @@ function updateOnlineMembers(data) {
 
     const members = Array.isArray(data.members) ? data.members : [];
 
-    // ถ้า Socket ส่ง maxMembers มาด้วย ให้อัปเดตค่าจำนวนสูงสุด
     if (Number(data.maxMembers) > 0) {
         roomMaxMembers = Number(data.maxMembers);
     }
@@ -1251,10 +1249,10 @@ async function loadRoom() {
         roomNameElement.textContent = room.roomName || "Unnamed Room";
 
         const members = room.members || [];
-        renderMembers(members);
 
-        // เก็บจำนวนสูงสุดที่ตั้งไว้ในห้อง
         roomMaxMembers = Number(room.maxMembers) || 8;
+
+        renderMembers(members);
 
         memberCountElement.textContent =
             `${room.memberCount ?? members.length}/${roomMaxMembers}`;
@@ -1406,7 +1404,7 @@ chatForm.addEventListener("submit", async (event) => {
 // ------------------------------
 
 async function leaveRoomAndGoLobby() {
-    // ป้องกันการออกจากห้องซ้ำจากการกด Back และปุ่มออกห้อง
+    // ป้องกันการออกจากห้องซ้ำจากปุ่ม Leave และปุ่ม Back
     if (isLeavingRoom) {
         return;
     }
@@ -1451,7 +1449,6 @@ async function leaveRoomAndGoLobby() {
             socket.disconnect();
         }
 
-        // replace จะไม่พาผู้ใช้ย้อนกลับเข้าหน้า Room ด้วยปุ่ม Back
         window.location.replace("/lobby");
     }
 }
@@ -1466,15 +1463,28 @@ leaveButton.addEventListener("click", () => {
 // Handle browser Back button
 // ------------------------------
 
-// เพิ่มประวัติหน้าไว้หนึ่งจุด เพื่อให้ตรวจจับการกด Back ได้
+const currentRoomUrl = window.location.href;
+
+// เพิ่ม history entry เพื่อดักการกด Back
 history.pushState(
     { roomPage: true },
     "",
-    window.location.href
+    currentRoomUrl
 );
 
-// เมื่อผู้ใช้กด Back ให้ทำงานออกจากห้องเหมือนกดปุ่มออกห้อง
+// เมื่อกด Back ให้คง URL ห้องไว้ชั่วคราว
+// แล้วออกจากห้องผ่านฟังก์ชันเดียวกับปุ่ม Leave
 window.addEventListener("popstate", () => {
+    if (isLeavingRoom) {
+        return;
+    }
+
+    history.pushState(
+        { roomPage: true },
+        "",
+        currentRoomUrl
+    );
+
     leaveRoomAndGoLobby();
 });
 
