@@ -38,6 +38,7 @@ let isChatOpen = true;
 let isSelfMicMuted = false;
 let currentMembers = [];
 let currentUserId = "";
+let roomMaxMembers = 8;
 let socket = null;
 let hasJoinedVoice = false;
 let localAudioStream = null;
@@ -952,7 +953,9 @@ function renderMembers(members) {
         );
     });
 
-    memberCountElement.textContent = `${currentMembers.length}/8`;
+    // ใช้จำนวนสมาชิกสูงสุดที่โหลดมาจากข้อมูลห้อง
+    memberCountElement.textContent =
+        `${currentMembers.length}/${roomMaxMembers}`;
 }
 
 // ------------------------------
@@ -987,6 +990,11 @@ function updateOnlineMembers(data) {
 
     const members = Array.isArray(data.members) ? data.members : [];
 
+    // ถ้า Socket ส่ง maxMembers มาด้วย ให้อัปเดตค่าจำนวนสูงสุด
+    if (Number(data.maxMembers) > 0) {
+        roomMaxMembers = Number(data.maxMembers);
+    }
+
     const onlineIds = new Set(
         members.map((member, index) => getMemberId(member, index))
     );
@@ -1012,7 +1020,7 @@ function updateOnlineMembers(data) {
     renderMembers(members);
 
     memberCountElement.textContent =
-        `${data.memberCount ?? members.length}/8`;
+        `${data.memberCount ?? members.length}/${roomMaxMembers}`;
 }
 
 // ------------------------------
@@ -1245,10 +1253,11 @@ async function loadRoom() {
         const members = room.members || [];
         renderMembers(members);
 
-        const maxMembers = room.maxMembers || 8;
+        // เก็บจำนวนสูงสุดที่ตั้งไว้ในห้อง
+        roomMaxMembers = Number(room.maxMembers) || 8;
 
         memberCountElement.textContent =
-            `${room.memberCount ?? members.length}/${maxMembers}`;
+            `${room.memberCount ?? members.length}/${roomMaxMembers}`;
     } catch (error) {
         roomNameElement.textContent = "Unable to load room";
         messageElement.textContent = error.message;
