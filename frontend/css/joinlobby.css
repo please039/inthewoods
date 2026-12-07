@@ -30,7 +30,7 @@
             font: inherit;
         }
 
-        /* Full page */
+        /* ทั้งหน้า */
         .page {
             width: 100%;
             min-height: 100vh;
@@ -40,7 +40,7 @@
             background: #073b43;
         }
 
-        /* Announcement bar - same as Lobby */
+        /* แถบประกาศ - ใช้รูปแบบเดียวกับล็อบบี้ */
         .announcement-bar {
             min-height: 44px;
             padding: 8px 20px;
@@ -64,7 +64,7 @@
             line-height: 1.3;
         }
 
-        /* Main area - same background as Lobby */
+        /* พื้นที่หลัก - ใช้พื้นหลังเดียวกับล็อบบี้ */
         .main {
             position: relative;
             flex: 1;
@@ -77,13 +77,13 @@
                 url("/image/camp.jpg") center / cover no-repeat;
         }
 
-        /* Content width */
+        /* ความกว้างเนื้อหา */
         .main-content {
             width: min(1100px, 100%);
             margin: 0 auto;
         }
 
-        /* Page heading */
+        /* หัวข้อหน้า */
         .page-heading {
             display: flex;
             align-items: center;
@@ -109,7 +109,7 @@
             text-decoration: underline;
         }
 
-        /* Search */
+        /* ค้นหา */
         .search-box {
             display: flex;
             align-items: center;
@@ -145,14 +145,14 @@
             color: #687b78;
         }
 
-        /* Room list */
+        /* รายการห้อง */
         .room-list {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 20px;
         }
 
-        /* Room card */
+        /* การ์ดห้อง */
         .room-card {
             position: relative;
             min-width: 0;
@@ -256,7 +256,7 @@
             box-shadow: 3px 3px 0 #2b1509;
         }
 
-        /* Locked room icon */
+        /* ไอคอนห้องที่ล็อก */
         .room-lock {
             position: absolute;
             right: 24px;
@@ -281,7 +281,7 @@
             text-align: center;
         }
 
-       /* Footer */
+       /* ส่วนท้าย */
 .home-footer,
 .page-footer {
     min-height: 44px;
@@ -302,7 +302,7 @@
     text-decoration: underline;
 }
 
-/* Social icons: Discord, LINE, Instagram */
+/* ไอคอนโซเชียล: Discord, LINE, Instagram */
 .social-icons {
     display: flex;
     align-items: center;
@@ -325,14 +325,14 @@
     width: 100%;
     height: 100%;
 }
-        /* Tablet */
+        /* แท็บเล็ต */
         @media (max-width: 800px) {
             .main {
                 padding-inline: 28px;
             }
         }
 
-        /* Mobile */
+        /* โทรศัพท์มือถือ */
         @media (max-width: 600px) {
             .announcement-bar {
                 padding: 8px 12px;
@@ -379,7 +379,7 @@
             }
         }
 
-        /* Short screens */
+        /* หน้าจอที่มีความสูงน้อย */
         @media (max-height: 650px) and (min-width: 601px) {
             .main {
                 min-height: 560px;

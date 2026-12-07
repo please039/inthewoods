@@ -2,17 +2,17 @@ const mongoose = require("mongoose");
 const Room = require("../models/Room");
 const { hashPassword, comparePassword } = require("../utils/password");
 
-// Escape special characters before using a string in a regular expression
+// แปลงอักษรพิเศษก่อนนำสตริงไปใช้
 const escapeRegex = (value) => {
     return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
-// Get Lobby Page
+// แสดงหน้าล็อบบี้
 const getLobbyPage = (req, res) => {
     res.send("Lobby Page");
 };
 
-// Get All Rooms
+// ดึงรายการห้องทั้งหมด
 const getAllRooms = async (req, res) => {
     try {
         const search =
@@ -65,7 +65,7 @@ const getAllRooms = async (req, res) => {
     }
 };
 
-// Create Room
+// สร้างห้อง
 const createRoom = async (req, res) => {
     try {
         const {
@@ -90,7 +90,7 @@ const createRoom = async (req, res) => {
             });
         }
 
-        // Prevent duplicate room names, ignoring letter case
+        // ป้องกันชื่อห้องซ้ำโดยไม่สนใจตัวพิมพ์เล็กหรือใหญ่
         const existingRoom = await Room.findOne({
             roomName: {
                 $regex: `^${escapeRegex(cleanRoomName)}$`,
@@ -195,7 +195,7 @@ if (
     }
 };
 
-// Join Room Using Room Name
+// เข้าร่วมห้องด้วยชื่อห้อง
 const joinRoom = async (req, res) => {
     try {
         const { roomName, password } = req.body;
@@ -208,7 +208,7 @@ const joinRoom = async (req, res) => {
 
         const cleanRoomName = roomName.trim();
 
-        // Find an exact room name, ignoring letter case
+        // ค้นหาชื่อห้องที่ตรงกันโดยไม่สนใจตัวพิมพ์เล็กหรือใหญ่
         const room = await Room.findOne({
             roomName: {
                 $regex: `^${escapeRegex(cleanRoomName)}$`,
@@ -276,7 +276,7 @@ const joinRoom = async (req, res) => {
     }
 };
 
-// Get Room Detail
+// ดึงรายละเอียดห้อง
 const getRoomDetail = async (req, res) => {
     try {
         const roomId = req.params.roomId;
@@ -286,7 +286,7 @@ const getRoomDetail = async (req, res) => {
                 message: "Invalid Room ID"
             });
         }
-        // Read room list from MongoDB
+        // อ่านรายการห้องจาก MongoDB
         
         const room = await Room.findById(roomId)
             .select("-passwordHash")
@@ -333,7 +333,7 @@ const getRoomDetail = async (req, res) => {
     }
 };
 
-// Leave Room
+// ออกจากห้อง
 const leaveRoom = async (req, res) => {
     try {
         const roomId = req.params.roomId;
@@ -398,7 +398,7 @@ const leaveRoom = async (req, res) => {
     }
 };
 
-// Export Controller
+// ส่งออกตัวควบคุม
 module.exports = {
     getLobbyPage,
     getAllRooms,

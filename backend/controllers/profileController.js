@@ -2,7 +2,7 @@ const User = require("../models/User");
 const fs = require("fs");
 const path = require("path");
 
-// Get My Profile
+// ดึงโปรไฟล์ของฉัน
 const getMyProfile = async (req, res) => {
     try {
         const user = await User.findById(req.session.userId);
@@ -31,7 +31,7 @@ const getMyProfile = async (req, res) => {
     }
 };
 
-// Update My Profile
+// อัปเดตโปรไฟล์ของฉัน
 const updateMyProfile = async (req, res) => {
     try {
         const { displayName } = req.body;
@@ -91,7 +91,7 @@ const updateMyProfile = async (req, res) => {
     }
 };
 
-// Upload Profile Image
+// อัปโหลดรูปโปรไฟล์
 const updateProfileImage = async (req, res) => {
     try {
         if (!req.file) {
@@ -114,7 +114,7 @@ const updateProfileImage = async (req, res) => {
         );
 
         if (!user) {
-            // Remove the uploaded file if the account was not found
+            // ลบไฟล์ที่อัปโหลด หากไม่พบบัญชีผู้ใช้
             fs.unlink(req.file.path, (error) => {
                 if (error) {
                     console.error("Uploaded File Cleanup Error:", error);

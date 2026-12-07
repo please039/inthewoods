@@ -47,7 +47,7 @@ let isStartingVoice = false;
 // ป้องกันการออกจากห้องซ้ำหลายครั้ง
 let isLeavingRoom = false;
 
-// WebRTC
+// การสื่อสาร WebRTC
 const peerConnections = new Map();
 const remoteAudioElements = new Map();
 const peerUserIds = new Map();
@@ -62,9 +62,10 @@ const ICE_SERVERS = {
 };
 
 // ------------------------------
-// Member helpers
+// ตัวช่วยจัดการสมาชิก
 // ------------------------------
 
+// ดึงรหัสสมาชิกจากข้อมูลที่มี พร้อมสร้างรหัสสำรองเมื่อไม่มีข้อมูลรหัส
 function getMemberId(member, index) {
     if (typeof member === "string") {
         return member;
@@ -80,6 +81,7 @@ function getMemberId(member, index) {
     );
 }
 
+// เลือกชื่อที่ใช้แสดง โดยเรียงลำดับจากชื่อที่แสดง ชื่อผู้ใช้ และชื่อทั่วไป
 function getMemberName(member) {
     if (typeof member === "string") {
         return member;
@@ -93,6 +95,7 @@ function getMemberName(member) {
     );
 }
 
+// ดึง URL รูปโปรไฟล์จากฟิลด์ที่อาจใช้เก็บรูปแบบต่าง ๆ
 function getMemberAvatar(member) {
     if (typeof member === "string") {
         return "";
@@ -108,9 +111,10 @@ function getMemberAvatar(member) {
 }
 
 // ------------------------------
-// Mic icons
+// ไอคอนไมโครโฟน
 // ------------------------------
 
+// สร้างไอคอนไมโครโฟนตามสถานะเปิดหรือปิดเสียง
 function createMicIcon(isMuted) {
     const wrapper = document.createElement("span");
 
@@ -140,6 +144,7 @@ function createMicIcon(isMuted) {
     return wrapper.firstElementChild;
 }
 
+// สร้างรูปโปรไฟล์ของสมาชิก หรือใช้อักษรแรกของชื่อแทนเมื่อไม่มีรูป
 function createAvatar(member, name) {
     const avatar = document.createElement("span");
     avatar.className = "member-avatar";
@@ -151,6 +156,7 @@ function createAvatar(member, name) {
         image.src = imageUrl;
         image.alt = "";
 
+        // แสดงอักษรย่อแทนเมื่อโหลดรูปโปรไฟล์ไม่สำเร็จ
         image.onerror = () => {
             avatar.replaceChildren();
             avatar.textContent = name.charAt(0).toUpperCase();
@@ -165,13 +171,14 @@ function createAvatar(member, name) {
 }
 
 // ------------------------------
-// Main volume + remote audio volume
+// ระดับเสียงหลักและเสียงจากระยะไกล
 // ------------------------------
 
 const MAIN_VOLUME_KEY = "inthewoods-main-volume";
 const USER_VOLUME_KEY = "inthewoods-user-volume";
 const AMBIENT_AUDIO_ID = "inthewoodsAmbientAudio";
 
+// อ่านระดับเสียงที่บันทึกไว้ ตรวจสอบค่า และจำกัดให้อยู่ในช่วง 0–100
 function getSavedVolume(key, fallback = 96) {
     const savedValue = localStorage.getItem(key);
 
@@ -197,7 +204,7 @@ if (userVolume) {
     userVolume.value = String(getSavedVolume(USER_VOLUME_KEY, 96));
 }
 
-// User Volume คุมเฉพาะเสียงไมค์ของสมาชิกคนอื่น
+// ระดับเสียงสมาชิกควบคุมเฉพาะเสียงไมโครโฟนของสมาชิกคนอื่น
 function getRemoteUserVolume() {
     return Math.max(
         0,
@@ -205,7 +212,7 @@ function getRemoteUserVolume() {
     );
 }
 
-// ปรับเสียงสมาชิกในห้อง โดยไม่ใช้ Main Volume
+// ปรับเสียงสมาชิกในห้อง โดยไม่ใช้ระดับเสียงหลัก
 function applyRemoteAudioVolume() {
     for (const [socketId, audio] of remoteAudioElements.entries()) {
         const userId = peerUserIds.get(socketId);
@@ -226,7 +233,7 @@ function applyRemoteAudioVolume() {
     }
 }
 
-// Main Volume คุมเฉพาะเสียงกองไฟ
+// ระดับเสียงหลักควบคุมเฉพาะเสียงกองไฟ
 function applyCampfireVolume() {
     const campfireAudio = document.getElementById(AMBIENT_AUDIO_ID);
 
@@ -238,19 +245,19 @@ function applyCampfireVolume() {
     }
 }
 
-// Main Volume: บันทึกค่าและปรับเฉพาะเสียงกองไฟ
+// บันทึกระดับเสียงหลักและปรับเสียงกองไฟเมื่อค่าถูกเปลี่ยน
 mainVolume?.addEventListener("input", () => {
     localStorage.setItem(MAIN_VOLUME_KEY, mainVolume.value);
     applyCampfireVolume();
 });
 
-// User Volume: บันทึกค่าและปรับเฉพาะเสียงไมค์สมาชิก
+// บันทึกระดับเสียงสมาชิกและปรับเสียงไมโครโฟนเมื่อค่าถูกเปลี่ยน
 userVolume?.addEventListener("input", () => {
     localStorage.setItem(USER_VOLUME_KEY, userVolume.value);
     applyRemoteAudioVolume();
 });
 
-// รับค่าที่เปลี่ยนจากหน้า Settings หรือแท็บอื่น
+// ซิงก์ระดับเสียงเมื่อค่าในพื้นที่จัดเก็บเปลี่ยนจากหน้าตั้งค่าหรือแท็บอื่น
 window.addEventListener("storage", (event) => {
     if (event.key === MAIN_VOLUME_KEY && mainVolume) {
         mainVolume.value = String(getSavedVolume(MAIN_VOLUME_KEY, 96));
@@ -263,14 +270,15 @@ window.addEventListener("storage", (event) => {
     }
 });
 
-// ใช้ค่าที่โหลดมาในตอนเปิดหน้า Room
+// ใช้ค่าที่โหลดมาตอนเปิดหน้าห้อง
 applyRemoteAudioVolume();
 applyCampfireVolume();
 
 // ------------------------------
-// Per-member volume menu
+// เมนูปรับระดับเสียงรายสมาชิก
 // ------------------------------
 
+// ปิดและนำเมนูปรับเสียงสมาชิกออกจากหน้า
 function closeMemberVolumeMenu() {
     if (memberVolumeMenu) {
         memberVolumeMenu.remove();
@@ -278,6 +286,7 @@ function closeMemberVolumeMenu() {
     }
 }
 
+// สร้างและแสดงเมนูสำหรับปรับระดับเสียงของสมาชิกที่เลือก
 function openMemberVolumeMenu(memberId, memberName, x, y) {
     closeMemberVolumeMenu();
 
@@ -354,6 +363,7 @@ function openMemberVolumeMenu(memberId, memberName, x, y) {
         cursor: "pointer"
     });
 
+    // อัปเดตระดับเสียงของสมาชิกทันทีเมื่อเลื่อนแถบปรับเสียง
     slider.addEventListener("input", () => {
         const volume = Number(slider.value);
 
@@ -394,11 +404,13 @@ function openMemberVolumeMenu(memberId, memberName, x, y) {
     document.body.appendChild(menu);
     memberVolumeMenu = menu;
 
+    // ป้องกันการคลิกภายในเมนูไม่ให้ปิดเมนูจากตัวจัดการคลิกภายนอก
     menu.addEventListener("click", (event) => {
         event.stopPropagation();
     });
 }
 
+// ปิดเมนูปรับเสียงเมื่อคลิกนอกเมนู
 document.addEventListener("click", (event) => {
     if (
         memberVolumeMenu &&
@@ -408,6 +420,7 @@ document.addEventListener("click", (event) => {
     }
 });
 
+// ปิดเมนูปรับเสียงเมื่อกดปุ่ม Escape
 document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
         closeMemberVolumeMenu();
@@ -415,9 +428,10 @@ document.addEventListener("keydown", (event) => {
 });
 
 // ------------------------------
-// Mic status for stage
+// สถานะไมโครโฟนบนเวที
 // ------------------------------
 
+// สร้างป้ายสถานะไมโครโฟนของสมาชิกบนเวที
 function createMicStatus(memberId, memberName) {
     const isMuted =
         micStates.get(memberId) === true ||
@@ -444,9 +458,10 @@ function createMicStatus(memberId, memberName) {
 }
 
 // ------------------------------
-// Own microphone
+// ไมโครโฟนของตัวเอง
 // ------------------------------
 
+// อัปเดตหน้าตาและข้อความช่วยการเข้าถึงของปุ่มไมโครโฟนตัวเอง
 function updateSelfMicButton() {
     selfMicButton.classList.toggle("is-muted", isSelfMicMuted);
     selfMicButton.setAttribute("aria-pressed", String(isSelfMicMuted));
@@ -463,6 +478,7 @@ function updateSelfMicButton() {
     }
 }
 
+// เปลี่ยนสถานะไมโครโฟนตัวเอง พร้อมอัปเดตหน้าจอและแจ้งสมาชิกในห้อง
 function setLocalMicMuted(muted) {
     isSelfMicMuted = Boolean(muted);
 
@@ -487,6 +503,7 @@ function setLocalMicMuted(muted) {
     }
 }
 
+// สลับสถานะไมโครโฟนตัวเองระหว่างเปิดกับปิด
 function toggleSelfMic() {
     resumeRemoteAudio();
 
@@ -500,9 +517,10 @@ function toggleSelfMic() {
 selfMicButton.addEventListener("click", toggleSelfMic);
 
 // ------------------------------
-// WebRTC audio
+// เสียง WebRTC
 // ------------------------------
 
+// ขอสิทธิ์ใช้ไมโครโฟนและเริ่มเชื่อมต่อเสียงกับสมาชิกคนอื่น
 async function startLocalVoice() {
     if (isStartingVoice || localAudioStream || isLeavingRoom) {
         return;
@@ -559,6 +577,7 @@ async function startLocalVoice() {
     }
 }
 
+// เพิ่มแทร็กเสียงในเครื่องไปยังการเชื่อมต่อกับสมาชิก หากยังไม่มีแทร็กนั้น
 function addLocalTracksToPeer(peerConnection) {
     if (!localAudioStream || !peerConnection) {
         return;
@@ -577,6 +596,7 @@ function addLocalTracksToPeer(peerConnection) {
     });
 }
 
+// สร้างหรือคืนค่าการเชื่อมต่อ WebRTC พร้อมลงทะเบียนเหตุการณ์เสียงและเครือข่าย
 function createPeerConnection(peerSocketId, peerUserId) {
     if (peerConnections.has(peerSocketId)) {
         const existing = peerConnections.get(peerSocketId);
@@ -600,6 +620,7 @@ function createPeerConnection(peerSocketId, peerUserId) {
 
     addLocalTracksToPeer(peerConnection);
 
+    // ส่งข้อมูล ICE candidate ไปยังสมาชิกปลายทางเพื่อช่วยสร้างการเชื่อมต่อ
     peerConnection.onicecandidate = (event) => {
         if (event.candidate && socket?.connected) {
             socket.emit("voiceSignal", {
@@ -610,6 +631,7 @@ function createPeerConnection(peerSocketId, peerUserId) {
         }
     };
 
+    // สร้างองค์ประกอบเสียงและเล่นแทร็กเสียงที่ได้รับจากสมาชิก
     peerConnection.ontrack = (event) => {
         let audio = remoteAudioElements.get(peerSocketId);
 
@@ -634,6 +656,7 @@ function createPeerConnection(peerSocketId, peerUserId) {
         playRemoteAudio(audio);
     };
 
+    // ลบการเชื่อมต่อเมื่อสถานะการเชื่อมต่อล้มเหลวหรือปิดลง
     peerConnection.onconnectionstatechange = () => {
         const state = peerConnection.connectionState;
         console.log("WebRTC connection:", peerSocketId, state);
@@ -643,6 +666,7 @@ function createPeerConnection(peerSocketId, peerUserId) {
         }
     };
 
+    // บันทึกสถานะ ICE สำหรับตรวจสอบการเชื่อมต่อ
     peerConnection.oniceconnectionstatechange = () => {
         console.log(
             "WebRTC ICE state:",
@@ -654,6 +678,7 @@ function createPeerConnection(peerSocketId, peerUserId) {
     return peerConnection;
 }
 
+// สร้างและส่งข้อเสนอ WebRTC เมื่อเงื่อนไขการเริ่มต้นการเชื่อมต่อครบถ้วน
 async function createOfferIfNeeded(peerSocketId, peerUserId) {
     if (!localAudioStream || !socket?.connected || isLeavingRoom) {
         return;
@@ -691,6 +716,7 @@ async function createOfferIfNeeded(peerSocketId, peerUserId) {
     }
 }
 
+// ตรวจสอบสัญญาณเสียงที่ได้รับ แล้วพักไว้หากยังไม่ได้เปิดไมโครโฟน
 async function handleVoiceSignal(data) {
     if (!data?.fromSocketId || !data?.type || !data?.signal) {
         return;
@@ -704,6 +730,7 @@ async function handleVoiceSignal(data) {
     await processVoiceSignal(data);
 }
 
+// ประมวลผล offer, answer และ ICE candidate เพื่อเจรจาการเชื่อมต่อเสียง
 async function processVoiceSignal(data) {
     const peerSocketId = data.fromSocketId;
     const peerInfo = voicePeers.get(peerSocketId) || {};
@@ -774,6 +801,7 @@ async function processVoiceSignal(data) {
     }
 }
 
+// เริ่มเล่นเสียงจากสมาชิก และแจ้งเมื่อเบราว์เซอร์บล็อกการเล่น
 function playRemoteAudio(audio) {
     if (!audio) {
         return;
@@ -782,6 +810,7 @@ function playRemoteAudio(audio) {
     const playPromise = audio.play();
 
     if (playPromise?.catch) {
+        // แจ้งผู้ใช้หากเบราว์เซอร์ปฏิเสธการเล่นเสียง
         playPromise.catch((error) => {
             console.warn("Audio playback was blocked:", error);
             messageElement.textContent =
@@ -790,12 +819,14 @@ function playRemoteAudio(audio) {
     }
 }
 
+// สั่งเล่นเสียงจากสมาชิกทั้งหมดอีกครั้งหลังการโต้ตอบของผู้ใช้
 function resumeRemoteAudio() {
     for (const audio of remoteAudioElements.values()) {
         playRemoteAudio(audio);
     }
 }
 
+// ปิดและล้างข้อมูลการเชื่อมต่อเสียงของสมาชิกที่ระบุ
 function removePeerConnection(peerSocketId) {
     const peerConnection = peerConnections.get(peerSocketId);
 
@@ -822,6 +853,7 @@ function removePeerConnection(peerSocketId) {
     applyRemoteAudioVolume();
 }
 
+// ปิดการเชื่อมต่อเสียงทั้งหมดและหยุดไมโครโฟนในเครื่อง
 function stopLocalVoice() {
     for (const peerSocketId of [...peerConnections.keys()]) {
         removePeerConnection(peerSocketId);
@@ -838,9 +870,10 @@ function stopLocalVoice() {
 }
 
 // ------------------------------
-// Render members
+// แสดงรายชื่อสมาชิก
 // ------------------------------
 
+// สร้างรายการสมาชิกหรือการ์ดสมาชิกบนเวที พร้อมปุ่มควบคุมที่เกี่ยวข้อง
 function createMemberRow(member, index, inStage = false) {
     const memberId = getMemberId(member, index);
     const memberName = getMemberName(member);
@@ -863,6 +896,7 @@ function createMemberRow(member, index, inStage = false) {
     if (!isCurrentUser && !inStage) {
         row.title = "คลิกขวาที่รูปหรือชื่อเพื่อปรับเสียงสมาชิกคนนี้";
 
+        // เปิดเมนูปรับเสียงเมื่อคลิกขวาที่สมาชิก
         row.addEventListener("contextmenu", (event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -909,6 +943,7 @@ function createMemberRow(member, index, inStage = false) {
         muteLabel.textContent = isMutedLocally ? "Unmute" : "Mute";
         muteButton.appendChild(muteLabel);
 
+        // สลับการปิดเสียงเฉพาะฝั่งผู้ใช้สำหรับสมาชิกที่เลือก
         muteButton.addEventListener("click", () => {
             if (mutedMemberIds.has(memberId)) {
                 mutedMemberIds.delete(memberId);
@@ -926,12 +961,14 @@ function createMemberRow(member, index, inStage = false) {
     return row;
 }
 
+// วาดรายชื่อสมาชิกและสมาชิกบนเวที พร้อมอัปเดตจำนวนคนในห้อง
 function renderMembers(members) {
     currentMembers = Array.isArray(members) ? members : [];
 
     membersListElement.replaceChildren();
     memberStageElement.replaceChildren();
 
+    // จัดให้ผู้ใช้ปัจจุบันอยู่ลำดับแรกในรายชื่อ
     const sortedMembers = [...currentMembers].sort((a, b) => {
         const aId = getMemberId(a, 0);
         const bId = getMemberId(b, 0);
@@ -941,12 +978,14 @@ function renderMembers(members) {
         return 0;
     });
 
+    // เพิ่มสมาชิกทุกคนลงในรายการสมาชิก
     sortedMembers.forEach((member, index) => {
         membersListElement.appendChild(
             createMemberRow(member, index, false)
         );
     });
 
+    // แสดงสมาชิกทุกคนบนพื้นที่เวที
     currentMembers.forEach((member, index) => {
         memberStageElement.appendChild(
             createMemberRow(member, index, true)
@@ -958,9 +997,10 @@ function renderMembers(members) {
 }
 
 // ------------------------------
-// Update mic state
+// อัปเดตสถานะไมโครโฟน
 // ------------------------------
 
+// บันทึกสถานะไมโครโฟนของสมาชิกและวาดข้อมูลบนหน้าใหม่
 function updateMemberMicState(userId, isMuted) {
     if (!userId || typeof isMuted !== "boolean") {
         return;
@@ -979,9 +1019,10 @@ function updateMemberMicState(userId, isMuted) {
 }
 
 // ------------------------------
-// Online members
+// สมาชิกออนไลน์
 // ------------------------------
 
+// รับรายชื่อสมาชิกออนไลน์ของห้องและล้างข้อมูลของสมาชิกที่ออกไปแล้ว
 function updateOnlineMembers(data) {
     if (!data || data.roomId !== roomId) {
         return;
@@ -1022,9 +1063,10 @@ function updateOnlineMembers(data) {
 }
 
 // ------------------------------
-// Popups
+// หน้าต่างป๊อปอัป
 // ------------------------------
 
+// ปิดหน้าต่างป๊อปอัปทั้งหมดและรีเซ็ตสถานะปุ่ม
 function closePopups() {
     membersPopup.hidden = true;
     settingsPopup.hidden = true;
@@ -1034,6 +1076,7 @@ function closePopups() {
     settingsButton.setAttribute("aria-expanded", "false");
 }
 
+// สลับเปิดหรือปิดหน้าต่างรายชื่อสมาชิก
 membersButton.addEventListener("click", () => {
     const shouldOpen = membersPopup.hidden;
     closePopups();
@@ -1045,6 +1088,7 @@ membersButton.addEventListener("click", () => {
     }
 });
 
+// สลับเปิดหรือปิดหน้าต่างตั้งค่า
 settingsButton.addEventListener("click", () => {
     const shouldOpen = settingsPopup.hidden;
     closePopups();
@@ -1056,6 +1100,7 @@ settingsButton.addEventListener("click", () => {
     }
 });
 
+// ปิดหน้าต่างป๊อปอัปเมื่อคลิกนอกหน้าต่างและปุ่มควบคุม
 document.addEventListener("click", (event) => {
     const clickedInsideMembers =
         membersPopup.contains(event.target) ||
@@ -1071,9 +1116,10 @@ document.addEventListener("click", (event) => {
 });
 
 // ------------------------------
-// Chat panel
+// แผงแชต
 // ------------------------------
 
+// สลับการแสดงแผงแชตและอัปเดตสถานะปุ่ม
 chatToggle.addEventListener("click", () => {
     isChatOpen = !isChatOpen;
     chatPanel.hidden = !isChatOpen;
@@ -1085,9 +1131,10 @@ chatToggle.addEventListener("click", () => {
 });
 
 // ------------------------------
-// Socket.IO
+// การเชื่อมต่อ Socket.IO
 // ------------------------------
 
+// เชื่อมต่อ Socket.IO และลงทะเบียนตัวจัดการเหตุการณ์ของห้องและเสียง
 function connectSocket() {
     if (typeof io !== "function") {
         messageElement.textContent =
@@ -1097,6 +1144,7 @@ function connectSocket() {
 
     socket = io();
 
+    // เข้าร่วมห้องอีกครั้งเมื่อเชื่อมต่อ Socket.IO สำเร็จ
     socket.on("connect", () => {
         if (isLeavingRoom) {
             return;
@@ -1108,6 +1156,7 @@ function connectSocket() {
 
     socket.on("roomMembers", updateOnlineMembers);
 
+    // เริ่มเข้าร่วมห้องเสียงหลังเซิร์ฟเวอร์ยืนยันการเข้าห้อง
     socket.on("joinedRoom", (data) => {
         if (data?.roomId && data.roomId !== roomId) {
             return;
@@ -1119,11 +1168,13 @@ function connectSocket() {
         }
     });
 
+    // แสดงข้อผิดพลาดเมื่อไม่สามารถเข้าห้องได้
     socket.on("joinRoomError", (data) => {
         messageElement.textContent =
             data?.message || "ไม่สามารถเข้าห้องได้";
     });
 
+    // แสดงและบันทึกข้อผิดพลาดที่เกี่ยวกับระบบเสียง
     socket.on("voiceError", (data) => {
         messageElement.textContent =
             data?.message || "เกิดข้อผิดพลาดในระบบไมค์";
@@ -1131,11 +1182,13 @@ function connectSocket() {
         console.error("Voice Socket Error:", data);
     });
 
+    // บันทึกข้อมูลสมาชิกในห้องเสียงและเริ่มเชื่อมต่อกับสมาชิกเหล่านั้น
     socket.on("voicePeers", (data) => {
         if (data?.roomId && data.roomId !== roomId) {
             return;
         }
 
+        // จัดเก็บข้อมูลของสมาชิกเสียงแต่ละคนที่ได้รับจากเซิร์ฟเวอร์
         (data?.peers || []).forEach((peer) => {
             if (!peer.socketId) {
                 return;
@@ -1158,6 +1211,7 @@ function connectSocket() {
         }
     });
 
+    // เพิ่มสมาชิกที่เพิ่งเข้าห้องเสียงและเริ่มเชื่อมต่อกับสมาชิกนั้น
     socket.on("voiceUserJoined", (data) => {
         if (!data?.socketId || isLeavingRoom) {
             return;
@@ -1181,6 +1235,7 @@ function connectSocket() {
         updateMemberMicState(data.userId, data.muted);
     });
 
+    // ล้างการเชื่อมต่อและสถานะของสมาชิกที่ออกจากห้องเสียง
     socket.on("voiceUserLeft", (data) => {
         if (data?.socketId) {
             removePeerConnection(data.socketId);
@@ -1192,6 +1247,7 @@ function connectSocket() {
         }
     });
 
+    // เปิดไมโครโฟนเมื่อเซิร์ฟเวอร์ยืนยันการเข้าร่วมห้องเสียง
     socket.on("voiceJoined", async () => {
         if (isLeavingRoom) {
             return;
@@ -1203,11 +1259,13 @@ function connectSocket() {
 
     socket.on("voiceSignal", handleVoiceSignal);
 
+    // หยุดเสียงในเครื่องและรีเซ็ตสถานะเมื่อ Socket ขาดการเชื่อมต่อ
     socket.on("disconnect", () => {
         hasJoinedVoice = false;
         stopLocalVoice();
     });
 
+    // แจ้งผู้ใช้และบันทึกข้อผิดพลาดเมื่อเชื่อมต่อ Socket ไม่สำเร็จ
     socket.on("connect_error", (error) => {
         messageElement.textContent =
             "เชื่อมต่อระบบห้องแบบ real-time ไม่สำเร็จ";
@@ -1217,9 +1275,10 @@ function connectSocket() {
 }
 
 // ------------------------------
-// Load room details
+// โหลดรายละเอียดห้อง
 // ------------------------------
 
+// โหลดข้อมูลห้องจากเซิร์ฟเวอร์แล้วแสดงชื่อ จำนวนสมาชิก และสมาชิกในห้อง
 async function loadRoom() {
     try {
         const response = await fetch(
@@ -1230,6 +1289,7 @@ async function loadRoom() {
             }
         );
 
+        // ใช้วัตถุว่างแทนเมื่อเนื้อหาตอบกลับไม่ใช่ JSON ที่อ่านได้
         const result = await response.json().catch(() => ({}));
 
         if (!response.ok) {
@@ -1247,6 +1307,7 @@ async function loadRoom() {
 
         console.log("CURRENT USER ID:", currentUserId);
 
+        // แสดงรหัสสมาชิกเพื่อช่วยตรวจสอบข้อมูลที่โหลดจากเซิร์ฟเวอร์
         console.log(
             "MEMBER IDS:",
             (room.members || []).map((member, index) =>
@@ -1271,9 +1332,10 @@ async function loadRoom() {
 }
 
 // ------------------------------
-// Chat messages
+// ข้อความแชต
 // ------------------------------
 
+// สร้างและแสดงข้อความแชต โดยป้องกันข้อความซ้ำและคงตำแหน่งเลื่อนเดิม
 function displayChatMessage(message) {
     if (!message) {
         return;
@@ -1330,6 +1392,7 @@ function displayChatMessage(message) {
     }
 }
 
+// ดึงประวัติข้อความจากเซิร์ฟเวอร์และแสดงข้อความที่ยังไม่เคยแสดง
 async function loadMessages() {
     if (isLoadingMessages || isLeavingRoom) {
         return;
@@ -1362,6 +1425,7 @@ async function loadMessages() {
     }
 }
 
+// ตรวจสอบและส่งข้อความใหม่ จากนั้นล้างช่องกรอกเมื่อส่งสำเร็จ
 chatForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -1408,11 +1472,12 @@ chatForm.addEventListener("submit", async (event) => {
 });
 
 // ------------------------------
-// Leave room
+// ออกจากห้อง
 // ------------------------------
 
+// แจ้งเซิร์ฟเวอร์ให้ออกจากห้อง หยุดเสียง และกลับไปยังหน้าล็อบบี้
 async function leaveRoomAndGoLobby() {
-    // ป้องกันการออกจากห้องซ้ำจากปุ่ม Leave และปุ่ม Back
+    // ป้องกันการออกจากห้องซ้ำจากปุ่มออกและปุ่มย้อนกลับ
     if (isLeavingRoom) {
         return;
     }
@@ -1462,32 +1527,32 @@ async function leaveRoomAndGoLobby() {
     }
 }
 
-// ปุ่มออกจากห้องของเว็บไซต์
+// แสดงสถานะกำลังออกจากห้องและเริ่มกระบวนการออกจากห้อง
 leaveButton.addEventListener("click", () => {
     messageElement.textContent = "Leaving room...";
     leaveRoomAndGoLobby();
 });
 
 // ------------------------------
-// Handle browser Back button
+// จัดการปุ่มย้อนกลับของเบราว์เซอร์
 // ------------------------------
 
 const currentRoomUrl = window.location.href;
 
-// เพิ่ม history entry เพื่อดักการกด Back
+// เพิ่มรายการประวัติเพื่อดักการกดปุ่มย้อนกลับ
 history.pushState(
     { roomPage: true },
     "",
     currentRoomUrl
 );
 
-// เมื่อกด Back ให้เรียกฟังก์ชันออกจากห้องเดียวกับปุ่ม Leave
+// ออกจากห้องและกลับไปล็อบบี้เมื่อผู้ใช้กดย้อนกลับของเบราว์เซอร์
 window.addEventListener("popstate", () => {
     if (isLeavingRoom) {
         return;
     }
 
-    // ใส่ history entry กลับไว้ระหว่างรอคำขอออกจากห้อง
+    // เพิ่มรายการประวัติกลับไว้ระหว่างรอคำขอออกจากห้อง
     history.pushState(
         { roomPage: true },
         "",
@@ -1498,10 +1563,10 @@ window.addEventListener("popstate", () => {
 });
 
 // ------------------------------
-// Handle Safari page navigation
+// จัดการการนำทางหน้าเว็บใน Safari
 // ------------------------------
 
-// สำรองกรณี Safari ซ่อนหน้าเว็บระหว่างกด Back
+// หยุดการทำงานและแจ้งเซิร์ฟเวอร์เมื่อหน้าเว็บกำลังถูกซ่อนหรือปิด
 window.addEventListener("pagehide", () => {
     if (isLeavingRoom) {
         return;
@@ -1516,7 +1581,7 @@ window.addEventListener("pagehide", () => {
 
     stopLocalVoice();
 
-    // ส่งคำขอออกจากห้อง แม้ Safari กำลังเปลี่ยนหน้า
+    // ส่งคำขอออกจากห้องระหว่างเปลี่ยนหน้า แม้ Safari กำลังซ่อนหน้าเว็บ
     fetch(`/rooms/${encodeURIComponent(roomId)}/leave`, {
         method: "POST",
         credentials: "same-origin",
@@ -1531,7 +1596,7 @@ window.addEventListener("pagehide", () => {
 });
 
 // ------------------------------
-// Start
+// เริ่มต้น
 // ------------------------------
 
 updateSelfMicButton();

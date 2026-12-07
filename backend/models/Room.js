@@ -2,47 +2,40 @@ const mongoose = require("mongoose");
 
 const roomSchema = new mongoose.Schema({
 
-    // Room Name
+    // ชื่อห้อง
     roomName: {
         type: String,
         required: true,
         trim: true
     },
 
-    // Room Description
-    description: {
-        type: String,
-        default: "",
-        trim: true
-    },
-
-    // Room Owner
+    // เจ้าของห้อง
     owner: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
         required: true
     },
 
-    // Room Members
+    // สมาชิกในห้อง
     members: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: "User"
     }],
 
-    // Room Lock Status
+    // สถานะล็อกห้อง
     isLocked: {
         type: Boolean,
         default: false
     },
 
-    // Room Password Hash
+    // แฮชรหัสผ่านห้อง
     passwordHash: {
         type: String,
         default: null,
         select: false
     },
 
-   // Maximum Members
+   // จำนวนสมาชิกสูงสุด
 maxMembers: {
     type: Number,
     min: 2,

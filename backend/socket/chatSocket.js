@@ -7,30 +7,7 @@ const Message = require("../models/Message");
 // เก็บหมายเลขรอบการอัปเดตล่าสุดของแต่ละห้อง
 const roomMemberUpdateVersions = new Map();
 
-// เก็บสมาชิกที่ Socket หลุดชั่วคราว
-// key รูปแบบ: roomId:userId
-const pendingMembers = new Map();
-
-// ระยะเวลารอให้สมาชิกเชื่อมต่อกลับมา
-const RECONNECT_GRACE_PERIOD = 60 * 1000;
-
-// สร้าง key สำหรับสมาชิกในห้อง
-const getPendingMemberKey = (roomId, userId) => {
-    return `${roomId}:${userId.toString()}`;
-};
-
-// ยกเลิกเวลารอของสมาชิกที่กลับมาเชื่อมต่อแล้ว
-const clearPendingMember = (roomId, userId) => {
-    const key = getPendingMemberKey(roomId, userId);
-    const pendingMember = pendingMembers.get(key);
-
-    if (pendingMember) {
-        clearTimeout(pendingMember.timer);
-        pendingMembers.delete(key);
-    }
-};
-
-// Update Online Members
+// อัปเดตรายชื่อสมาชิกออนไลน์
 const updateRoomMembers = async (io, roomId) => {
     try {
         // เพิ่มหมายเลขรอบทุกครั้งที่มีการขออัปเดตรายชื่อ
@@ -77,22 +54,6 @@ const updateRoomMembers = async (io, roomId) => {
             });
         });
 
-        // เพิ่มสมาชิกที่หลุดชั่วคราว แต่ยังอยู่ในช่วงรอ reconnect
-        for (const [key, pendingMember] of pendingMembers.entries()) {
-            if (pendingMember.roomId !== roomId) {
-                continue;
-            }
-
-            const pendingUserId = pendingMember.userId.toString();
-
-            // ถ้าสมาชิกกลับมาเชื่อมต่อแล้ว ไม่ต้องใช้ข้อมูล pending
-            if (membersMap.has(pendingUserId)) {
-                continue;
-            }
-
-            membersMap.set(pendingUserId, pendingMember.member);
-        }
-
         const members = Array.from(membersMap.values());
 
         // ส่งรายชื่อสมาชิกให้ทุกคนในห้อง
@@ -108,18 +69,18 @@ const updateRoomMembers = async (io, roomId) => {
     }
 };
 
-// Initialize Chat Socket
+// เริ่มต้นการเชื่อมต่อซ็อกเก็ตแชต
 const chatSocket = (io) => {
     io.on("connection", (socket) => {
-        // Store User ID
+        // จัดเก็บ ID ผู้ใช้
         socket.data.userId = socket.request.session.userId;
 
         console.log("Socket Connected:", socket.id);
 
-        // Join Chat Room
+        // เข้าร่วมห้องแชต
         socket.on("joinRoom", async (roomId) => {
             try {
-                // Validate Room ID
+                // ตรวจสอบ ID ห้อง
                 if (
                     typeof roomId !== "string" ||
                     !mongoose.isValidObjectId(roomId)
@@ -129,7 +90,7 @@ const chatSocket = (io) => {
                     });
                 }
 
-                // Find Room
+                // ค้นหาห้อง
                 const room = await Room.findById(roomId);
 
                 if (!room) {
@@ -138,7 +99,7 @@ const chatSocket = (io) => {
                     });
                 }
 
-                // Get User ID
+                // ดึง ID ผู้ใช้
                 const userId = socket.data.userId;
 
                 if (!userId) {
@@ -147,7 +108,7 @@ const chatSocket = (io) => {
                     });
                 }
 
-                // Check Membership
+                // ตรวจสอบการเป็นสมาชิก
                 const isMember = room.members.some(
                     (member) => member.toString() === userId.toString()
                 );
@@ -158,17 +119,15 @@ const chatSocket = (io) => {
                     });
                 }
 
-                // Check If Already in This Socket Room
+                // ตรวจสอบว่าอยู่ในห้องซ็อกเก็ตนี้แล้วหรือไม่
                 if (socket.data.activeRoomId === roomId) {
-                    clearPendingMember(roomId, userId);
-
                     return socket.emit("joinedRoom", {
                         message: "Already joined room",
                         roomId: roomId
                     });
                 }
 
-                // Leave Previous Socket Room
+                // ออกจากห้องซ็อกเก็ตก่อนหน้า
                 const previousRoomId = socket.data.activeRoomId;
 
                 if (previousRoomId) {
@@ -178,19 +137,16 @@ const chatSocket = (io) => {
                     await updateRoomMembers(io, previousRoomId);
                 }
 
-                // ยกเลิกสถานะหลุดชั่วคราวเมื่อสมาชิกกลับเข้าห้อง
-                clearPendingMember(roomId, userId);
-
-                // Join Socket Room
+                // เข้าร่วมห้องซ็อกเก็ต
                 await socket.join(roomId);
 
-                // Store Active Room
+                // จัดเก็บห้องที่กำลังใช้งาน
                 socket.data.activeRoomId = roomId;
 
-                // Update Online Members
+                // อัปเดตรายชื่อสมาชิกออนไลน์
                 await updateRoomMembers(io, roomId);
 
-                // Load Message History
+                // โหลดประวัติข้อความ
                 const messages = await Message.find({
                     room: room._id
                 })
@@ -198,16 +154,16 @@ const chatSocket = (io) => {
                     .limit(50)
                     .lean();
 
-                // Reverse Message Order
+                // กลับลำดับข้อความ
                 messages.reverse();
 
-                // Send Message History
+                // ส่งประวัติข้อความ
                 socket.emit("messageHistory", {
                     roomId: roomId,
                     messages: messages
                 });
 
-                // Join Confirmation
+                // ยืนยันการเข้าร่วมห้อง
                 socket.emit("joinedRoom", {
                     message: "Joined room successfully",
                     roomId: roomId
@@ -223,10 +179,10 @@ const chatSocket = (io) => {
             }
         });
 
-        // Leave Chat Room
+        // ออกจากห้องแชต
         socket.on("leaveRoom", async (roomId) => {
             try {
-                // Validate Room ID
+                // ตรวจสอบ ID ห้อง
                 if (
                     typeof roomId !== "string" ||
                     !mongoose.isValidObjectId(roomId)
@@ -236,30 +192,23 @@ const chatSocket = (io) => {
                     });
                 }
 
-                // Check Active Room
+                // ตรวจสอบห้องที่กำลังใช้งาน
                 if (socket.data.activeRoomId !== roomId) {
                     return socket.emit("leaveRoomError", {
                         message: "You have not joined this chat room"
                     });
                 }
 
-                const userId = socket.data.userId;
-
-                // ยกเลิกสถานะรอ reconnect เพราะผู้ใช้กดออกเอง
-                if (userId) {
-                    clearPendingMember(roomId, userId);
-                }
-
-                // Leave Socket Room
+                // ออกจากห้องซ็อกเก็ต
                 socket.leave(roomId);
 
-                // Clear Active Room
+                // ล้างข้อมูลห้องที่กำลังใช้งาน
                 socket.data.activeRoomId = null;
 
-                // Update Online Members
+                // อัปเดตรายชื่อสมาชิกออนไลน์
                 await updateRoomMembers(io, roomId);
 
-                // Leave Confirmation
+                // ยืนยันการออกจากห้อง
                 socket.emit("leftRoom", {
                     message: "Left chat room successfully",
                     roomId: roomId
@@ -275,10 +224,10 @@ const chatSocket = (io) => {
             }
         });
 
-        // Send Message
+        // ส่งข้อความ
         socket.on("sendMessage", async (data) => {
             try {
-                // Validate Data
+                // ตรวจสอบข้อมูล
                 if (
                     !data ||
                     typeof data.roomId !== "string" ||
@@ -290,24 +239,24 @@ const chatSocket = (io) => {
                     });
                 }
 
-                // Trim Message
+                // ตัดช่องว่างหัวท้ายของข้อความ
                 const message = data.message.trim();
 
-                // Validate Message
+                // ตรวจสอบข้อความ
                 if (!message || message.length > 1000) {
                     return socket.emit("messageError", {
                         message: "Message must be between 1 and 1000 characters"
                     });
                 }
 
-                // Check Active Room
+                // ตรวจสอบห้องที่กำลังใช้งาน
                 if (socket.data.activeRoomId !== data.roomId) {
                     return socket.emit("messageError", {
                         message: "You have not joined this chat room"
                     });
                 }
 
-                // Find Room
+                // ค้นหาห้อง
                 const room = await Room.findById(data.roomId);
 
                 if (!room) {
@@ -316,10 +265,10 @@ const chatSocket = (io) => {
                     });
                 }
 
-                // Get User ID
+                // ดึง ID ผู้ใช้
                 const userId = socket.data.userId;
 
-                // Check Membership
+                // ตรวจสอบการเป็นสมาชิก
                 const isMember = room.members.some(
                     (member) => member.toString() === userId.toString()
                 );
@@ -330,7 +279,7 @@ const chatSocket = (io) => {
                     });
                 }
 
-                // Find User
+                // ค้นหาผู้ใช้
                 const user = await User.findById(userId);
 
                 if (!user) {
@@ -339,7 +288,7 @@ const chatSocket = (io) => {
                     });
                 }
 
-                // Save Message
+                // บันทึกข้อความ
                 const newMessage = await Message.create({
                     room: room._id,
                     user: user._id,
@@ -347,7 +296,7 @@ const chatSocket = (io) => {
                     message: message
                 });
 
-                // Message Data
+                // ข้อมูลข้อความ
                 const messageData = {
                     _id: newMessage._id,
                     roomId: room._id.toString(),
@@ -357,7 +306,7 @@ const chatSocket = (io) => {
                     createdAt: newMessage.createdAt
                 };
 
-                // Broadcast Message
+                // กระจายข้อความ
                 io.to(data.roomId).emit("newMessage", messageData);
 
                 console.log("Message Sent:", messageData.message);
@@ -370,7 +319,7 @@ const chatSocket = (io) => {
             }
         });
 
-        // Disconnect
+        // ตัดการเชื่อมต่อ
         socket.on("disconnect", async (reason) => {
             const roomId = socket.data.activeRoomId;
             const userId = socket.data.userId;
@@ -387,65 +336,7 @@ const chatSocket = (io) => {
             }
 
             try {
-                // ตรวจว่าผู้ใช้ยังมี Socket อื่นอยู่ในห้องหรือไม่
-                const remainingSockets = await io.in(roomId).fetchSockets();
-
-                const userStillConnected = remainingSockets.some(
-                    (otherSocket) =>
-                        otherSocket.data.userId?.toString() ===
-                        userId.toString()
-                );
-
-                // ถ้ายังมี Socket อื่นของผู้ใช้นี้อยู่ ไม่ต้องตั้งเวลารอ
-                if (userStillConnected) {
-                    await updateRoomMembers(io, roomId);
-                    return;
-                }
-
-                // ดึงข้อมูลสมาชิกไว้แสดงระหว่างรอ reconnect
-                const user = await User.findById(userId)
-                    .select("_id displayName profileImage")
-                    .lean();
-
-                if (!user) {
-                    await updateRoomMembers(io, roomId);
-                    return;
-                }
-
-                const key = getPendingMemberKey(roomId, userId);
-
-                // ยกเลิกเวลารอเดิม ถ้ามี
-                const existingPending = pendingMembers.get(key);
-
-                if (existingPending) {
-                    clearTimeout(existingPending.timer);
-                }
-
-                // ตั้งเวลารอให้กลับมาเชื่อมต่อ
-                const timer = setTimeout(async () => {
-                    pendingMembers.delete(key);
-
-                    console.log("Reconnect Grace Period Ended:", {
-                        userId: userId.toString(),
-                        roomId
-                    });
-
-                    await updateRoomMembers(io, roomId);
-                }, RECONNECT_GRACE_PERIOD);
-
-                // เก็บสมาชิกไว้ในรายชื่อชั่วคราว
-                pendingMembers.set(key, {
-                    roomId,
-                    userId: userId.toString(),
-                    member: {
-                        userId: user._id.toString(),
-                        displayName: user.displayName,
-                        profileImage: user.profileImage || ""
-                    },
-                    timer
-                });
-
-                // อัปเดตรายชื่อ โดยสมาชิกที่หลุดยังอยู่ในช่วงรอ
+                // อัปเดตรายชื่อทันทีเมื่อสมาชิกตัดการเชื่อมต่อ
                 await updateRoomMembers(io, roomId);
             } catch (error) {
                 console.error("Disconnect Handler Error:", error);

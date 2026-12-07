@@ -2,12 +2,12 @@
 const User = require("../models/User");
 const { hashPassword, comparePassword } = require("../utils/password");
 
-// Register
+// ลงทะเบียน
 const register = async (req, res) => {
     try {
         const { username, displayName, password } = req.body;
 
-        // Validate input
+        // ตรวจสอบข้อมูลที่รับเข้ามา
         if (!username || !displayName || !password) {
             return res.status(400).json({
                 message: "All fields are required"
@@ -39,7 +39,7 @@ const register = async (req, res) => {
             });
         }
 
-        // Check username
+        // ตรวจสอบชื่อผู้ใช้
         const existingUser = await User.findOne({
             username: cleanUsername
         });
@@ -50,17 +50,17 @@ const register = async (req, res) => {
             });
         }
 
-        // Hash password
+        // แฮชรหัสผ่าน
         const hashedPassword = await hashPassword(password);
 
-        // Create User
+        // สร้างผู้ใช้
         const newUser = await User.create({
             username: cleanUsername,
             displayName: cleanDisplayName,
             password: hashedPassword
         });
 
-        // Register Successful
+        // ลงทะเบียนสำเร็จ
         res.status(201).json({
             message: "Register successful",
             user: {
@@ -87,12 +87,12 @@ const register = async (req, res) => {
     }
 };
 
-// Login
+// เข้าสู่ระบบ
 const login = async (req, res) => {
     try {
         const { username, password } = req.body;
 
-        // Validate input
+        // ตรวจสอบข้อมูลที่รับเข้ามา
         if (!username || !password) {
             return res.status(400).json({
                 message: "Username and password are required"
@@ -116,7 +116,7 @@ const login = async (req, res) => {
             });
         }
 
-        // Find User
+        // ค้นหาผู้ใช้
         const user = await User.findOne({
             username: cleanUsername
         });
@@ -127,7 +127,7 @@ const login = async (req, res) => {
             });
         }
 
-        // Compare Password
+        // เปรียบเทียบรหัสผ่าน
         const isMatch = await comparePassword(
             password,
             user.password
@@ -139,7 +139,7 @@ const login = async (req, res) => {
             });
         }
 
-        // Regenerate Session
+        // สร้าง Session ใหม่
         req.session.regenerate((error) => {
             if (error) {
                 console.error("Session Regenerate Error:", error);
@@ -149,10 +149,10 @@ const login = async (req, res) => {
                 });
             }
 
-            // Create Session
+            // สร้าง Session
             req.session.userId = user._id.toString();
 
-            // Save Session
+            // บันทึก Session
             req.session.save((error) => {
                 if (error) {
                     console.error("Session Save Error:", error);
@@ -162,7 +162,7 @@ const login = async (req, res) => {
                     });
                 }
 
-                // Login Successful
+                // เข้าสู่ระบบสำเร็จ
                 res.status(200).json({
                     message: "Login successful",
                     user: {
@@ -185,28 +185,28 @@ const login = async (req, res) => {
     }
 };
 
-// Check Login Status
+// ตรวจสอบสถานะการเข้าสู่ระบบ
 const getAuthStatus = async (req, res) => {
     try {
 
-        // Check Session
+        // ตรวจสอบ Session
         if (!req.session.userId) {
             return res.status(200).json({
                 isLoggedIn: false
             });
         }
 
-        // Find Current User
+        // ค้นหาผู้ใช้ปัจจุบัน
         const user = await User.findById(req.session.userId);
 
-        // Check User Exists
+        // ตรวจสอบว่ามีผู้ใช้อยู่หรือไม่
         if (!user) {
             return res.status(200).json({
                 isLoggedIn: false
             });
         }
 
-        // Return User Information
+        // ส่งข้อมูลผู้ใช้กลับ
         res.status(200).json({
             isLoggedIn: true,
             user: {
@@ -227,10 +227,10 @@ const getAuthStatus = async (req, res) => {
     }
 };
 
-// Logout
+// ออกจากระบบ
 const logout = (req, res) => {
 
-    // Destroy Session
+    // ลบ Session
     req.session.destroy((error) => {
 
         if (error) {
@@ -241,7 +241,7 @@ const logout = (req, res) => {
             });
         }
 
-        // Clear Session Cookie
+        // ลบคุกกี้ Session
         res.clearCookie("connect.sid");
 
         res.status(200).json({
@@ -250,7 +250,7 @@ const logout = (req, res) => {
     });
 };
 
-// Export Controllers
+// ส่งออกตัวควบคุม
 module.exports = {
     register,
     login,

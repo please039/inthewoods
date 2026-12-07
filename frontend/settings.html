@@ -203,7 +203,7 @@
 
         let currentLanguage = "en";
 
-        // คำแปลสำหรับหน้า Settings
+        // คำแปลสำหรับหน้าตั้งค่า
         const translations = {
             en: {
                 announcement: "Welcome everyone in to the woods hope u enjoy <3",
@@ -376,7 +376,7 @@
 
         loadMicrophones();
 
-        // ออกจากระบบผ่าน endpoint ของแอป
+        // ออกจากระบบผ่านจุดเชื่อมต่อของแอป
         logoutButton.addEventListener("click", async () => {
             logoutButton.disabled = true;
             message.textContent = "";

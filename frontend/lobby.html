@@ -11,7 +11,7 @@
 
     <div class="home-page">
 
-        <!-- Announcement bar -->
+        <!-- แถบประกาศ -->
         <div class="announcement-bar">
             <span class="announcement-icon" aria-hidden="true">
                 <svg
@@ -35,17 +35,17 @@
             </p>
         </div>
 
-        <!-- Main area -->
+        <!-- พื้นที่หลัก -->
         <main class="home-main">
 
-            <!-- Logo -->
+            <!-- โลโก้ -->
             <img
                 class="home-logo"
                 src="/image/logo.png"
                 alt="INTHEWOODS Logo"
             >
 
-            <!-- Settings button -->
+            <!-- ปุ่มตั้งค่า -->
             <a
                 class="settings-button"
                 href="/settings"
@@ -55,14 +55,14 @@
                 data-i18n-title="settings"
             >⚙</a>
 
-            <!-- Profile card -->
+            <!-- การ์ดโปรไฟล์ -->
             <section
                 class="profile-card"
                 aria-label="Your profile"
                 data-i18n-aria-label="yourProfile"
             >
 
-                <!-- Profile picture -->
+                <!-- รูปโปรไฟล์ -->
                 <div
                     class="profile-picture"
                     aria-label="Your profile picture"
@@ -81,7 +81,7 @@
                         "
                     >
 
-                    <!-- Default profile picture: hidden until needed -->
+                    <!-- ซ่อนรูปโปรไฟล์เริ่มต้นไว้จนกว่าจะต้องใช้ -->
                     <svg
                         id="lobby-profile-placeholder"
                         viewBox="0 0 100 100"
@@ -102,7 +102,7 @@
                     </svg>
                 </div>
 
-                <!-- Profile button -->
+                <!-- ปุ่มโปรไฟล์ -->
                 <a
                     class="profile-button"
                     href="/profile"
@@ -120,7 +120,7 @@
 
             </section>
 
-            <!-- Lobby actions -->
+            <!-- การทำงานของล็อบบี้ -->
             <section class="lobby-actions">
 
                 <p class="online-count" data-i18n="welcomeLobby">
@@ -139,12 +139,12 @@
 
         </main>
 
-        <!-- Footer -->
+        <!-- ส่วนท้าย -->
         <footer class="home-footer">
             <span class="contact-link" data-i18n="contactUs">contact us</span>
 
             <div class="social-icons" aria-label="Social media" data-i18n-aria-label="socialMedia">
-                <!-- Discord -->
+                <!-- ช่องทาง Discord -->
                 <span class="social-icon" aria-label="Discord">
                     <svg viewBox="0 0 40 32" aria-hidden="true">
                         <path fill="currentColor"
@@ -152,7 +152,7 @@
                     </svg>
                 </span>
 
-                <!-- LINE -->
+                <!-- ช่องทาง LINE -->
                 <span class="social-icon" aria-label="LINE">
                     <svg viewBox="0 0 40 40" aria-hidden="true">
                         <path fill="currentColor"
@@ -162,7 +162,7 @@
                     </svg>
                 </span>
 
-                <!-- Instagram -->
+                <!-- ช่องทาง Instagram -->
                 <span class="social-icon" aria-label="Instagram">
                     <svg viewBox="0 0 40 40" aria-hidden="true">
                         <rect x="4" y="4" width="32" height="32" rx="9"
@@ -209,13 +209,13 @@
             }
         };
 
-        // อ่านภาษาที่เลือกไว้จาก Settings
+        // อ่านภาษาที่เลือกไว้จากหน้าตั้งค่า
         function getLobbyLanguage() {
             const savedLanguage = localStorage.getItem("inthewoods-language");
             return savedLanguage === "th" ? "th" : "en";
         }
 
-        // เปลี่ยนข้อความในหน้า Lobby ตามภาษาที่เลือก
+        // เปลี่ยนข้อความในหน้าล็อบบี้ตามภาษาที่เลือก
         function applyLobbyLanguage() {
             const language = getLobbyLanguage();
             const translations = lobbyTranslations[language];
@@ -256,20 +256,20 @@
             });
         }
 
-        // Profile picture elements
+        // องค์ประกอบรูปโปรไฟล์
         const profileImage = document.getElementById("lobby-profile-image");
         const profilePlaceholder = document.getElementById(
             "lobby-profile-placeholder"
         );
 
-        // Show the default picture when the account has no profile image
+        // แสดงรูปเริ่มต้นเมื่อบัญชีไม่มีรูปโปรไฟล์
         function showDefaultProfilePicture() {
             profileImage.style.display = "none";
             profileImage.removeAttribute("src");
             profilePlaceholder.style.display = "block";
         }
 
-        // Load the saved profile picture from the backend
+        // โหลดรูปโปรไฟล์ที่บันทึกไว้จากเซิร์ฟเวอร์
         async function loadLobbyProfilePicture() {
             try {
                 const response = await fetch("/profile/me", {
@@ -285,23 +285,23 @@
                 const data = await response.json();
                 const imageUrl = data.user?.profileImage;
 
-                // Show the default picture if no profile image is saved
+                // แสดงรูปเริ่มต้นหากไม่มีรูปโปรไฟล์ที่บันทึกไว้
                 if (!imageUrl) {
                     showDefaultProfilePicture();
                     return;
                 }
 
-                // Keep both images hidden until the uploaded image loads
+                // ซ่อนรูปทั้งสองไว้จนกว่ารูปที่อัปโหลดจะโหลดเสร็จ
                 profileImage.style.display = "none";
                 profilePlaceholder.style.display = "none";
 
-                // Show the uploaded image after it has loaded successfully
+                // แสดงรูปที่อัปโหลดหลังโหลดสำเร็จ
                 profileImage.onload = function () {
                     profileImage.style.display = "block";
                     profilePlaceholder.style.display = "none";
                 };
 
-                // Show the default picture if the uploaded image cannot load
+                // แสดงรูปเริ่มต้นหากโหลดรูปที่อัปโหลดไม่สำเร็จ
                 profileImage.onerror = function () {
                     showDefaultProfilePicture();
                 };
@@ -313,7 +313,7 @@
             }
         }
 
-        // Apply the selected language and load the profile picture
+        // ใช้ภาษาที่เลือกและโหลดรูปโปรไฟล์
         applyLobbyLanguage();
         loadLobbyProfilePicture();
     </script>

@@ -1,4 +1,4 @@
-// Import Packages
+// นำเข้าแพ็กเกจ
 const session = require("express-session");
 const MongoStore = require("connect-mongo").MongoStore;
 const http = require("http");
@@ -7,26 +7,26 @@ const express = require("express");
 const path = require("path");
 require("dotenv").config();
 
-// Import Config
+// นำเข้าการตั้งค่า
 const connectDB = require("./config/db");
 
-// Import Socket
+// นำเข้าการเชื่อมต่อซ็อกเก็ต
 const chatSocket = require("./socket/chatSocket");
 const voiceSocket = require("./socket/voiceSocket");
 
-// Create Express App
+// สร้างแอป Express
 const app = express();
 
-// Set Port
+// กำหนดพอร์ต
 const PORT = process.env.PORT || 3000;
 
-// Middleware
+// มิดเดิลแวร์
 app.use(express.json());
 
-// Serve Frontend Files
+// ให้บริการไฟล์ส่วนหน้า
 app.use(express.static(path.join(__dirname, "../frontend")));
 
-// Create Session Middleware
+// สร้างมิดเดิลแวร์เซสชัน
 const sessionMiddleware = session({
     secret: process.env.SESSION_SECRET,
 
@@ -46,35 +46,35 @@ const sessionMiddleware = session({
     }
 });
 
-// Use Session Middleware with Express
+// ใช้มิดเดิลแวร์เซสชันกับ Express
 app.use(sessionMiddleware);
 
-// Import Routes
+// นำเข้าเส้นทาง
 const authRoutes = require("./routes/authRoutes");
 const lobbyRoutes = require("./routes/lobbyRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 
-// Home Page
+// หน้าแรก
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "../frontend/index.html"));
 });
 
-// Create Lobby Page
+// หน้าสร้างล็อบบี้
 app.get("/lobby/create", (req, res) => {
     res.sendFile(path.join(__dirname, "../frontend/createlobby.html"));
 });
 
-// Profile Page
+// หน้าโปรไฟล์
 app.get("/profile", (req, res) => {
     res.sendFile(path.join(__dirname, "../frontend/profile.html"));
 });
 
-// Use Routes
+// ใช้งานเส้นทาง
 app.use(authRoutes);
 app.use(lobbyRoutes);
 app.use("/profile", profileRoutes);
 
-// Test POST
+// ทดสอบ POST
 app.post("/test", (req, res) => {
     const body = req.body;
 
@@ -104,7 +104,7 @@ app.post("/test", (req, res) => {
     res.status(200).send("POST Request Received");
 });
 
-// API Test
+// ทดสอบ API
 app.get("/api/test", (req, res) => {
     res.status(200).json({
         message: "API is working",
@@ -112,16 +112,16 @@ app.get("/api/test", (req, res) => {
     });
 });
 
-// Create HTTP Server
+// สร้างเซิร์ฟเวอร์ HTTP
 const httpServer = http.createServer(app);
 
-// Create Socket.IO Server
+// สร้าง Socket.IO Server
 const io = new Server(httpServer);
 
-// Share Session with Socket.IO
+// แชร์เซสชันกับ Socket.IO
 io.engine.use(sessionMiddleware);
 
-// Socket Authentication
+// ยืนยันตัวตนของ Socket
 io.use((socket, next) => {
     const session = socket.request.session;
 
@@ -132,13 +132,13 @@ io.use((socket, next) => {
     next();
 });
 
-// Initialize Chat Socket
+// เริ่มต้นการเชื่อมต่อซ็อกเก็ตแชต
 chatSocket(io);
 
-// Initialize Voice Socket
+// เริ่มต้นการเชื่อมต่อซ็อกเก็ตเสียง
 voiceSocket(io);
 
-// Start Server
+// เริ่มเซิร์ฟเวอร์
 const startServer = async () => {
     try {
         await connectDB();

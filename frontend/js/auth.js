@@ -1,10 +1,10 @@
-// Get Login Form
+// ดึงแบบฟอร์มเข้าสู่ระบบ
 const loginForm = document.getElementById("loginForm");
 
-// Get Register Form
+// ดึงแบบฟอร์มลงทะเบียน
 const registerForm = document.getElementById("registerForm");
 
-// Login
+// เข้าสู่ระบบ
 if (loginForm) {
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -35,7 +35,7 @@ if (loginForm) {
                 throw new Error(data.message || "Login failed");
             }
 
-            // Login successful: go to Lobby
+            // เข้าสู่ระบบสำเร็จ: ไปยังล็อบบี้
             window.location.href = "/lobby.html";
 
         } catch (error) {
@@ -45,7 +45,7 @@ if (loginForm) {
     });
 }
 
-// Register
+// ลงทะเบียน
 if (registerForm) {
     registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();

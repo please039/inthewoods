@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-// Create Message Schema
+// สร้างสคีมาของข้อความ
 const messageSchema = new mongoose.Schema({
 
     room: {
@@ -32,7 +32,7 @@ const messageSchema = new mongoose.Schema({
 
 });
 
-// Index Messages by Room and Time
+// ทำดัชนีข้อความตามห้องและเวลา
 messageSchema.index({
     room: 1,
     createdAt: 1

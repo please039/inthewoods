@@ -1,5 +1,5 @@
 /* =========================
-   Base
+   พื้นฐาน
 ========================= */
 
 * {
@@ -18,7 +18,7 @@ body {
 }
 
 /* =========================
-   Home Page
+   หน้าแรก
 ========================= */
 
 .home-page {
@@ -35,7 +35,7 @@ body {
     background: #0c1209;
 }
 
-/* Announcement */
+/* ประกาศ */
 
 .announcement {
     min-height: 52px;
@@ -62,7 +62,7 @@ body {
     line-height: 1;
 }
 
-/* Main Content */
+/* เนื้อหาหลัก */
 
 .home-content {
     width: min(100% - 48px, 1360px);
@@ -73,7 +73,7 @@ body {
     flex-direction: column;
 }
 
-/* Logo */
+/* โลโก้ */
 
 .home-logo {
     height: 90px;
@@ -92,7 +92,7 @@ body {
     object-fit: contain;
 }
 
-/* Main Two-Column Layout */
+/* เค้าโครงหลักสองคอลัมน์ */
 
 .home-main {
     display: grid;
@@ -101,7 +101,7 @@ body {
     align-items: center;
 }
 
-/* Login / Register Buttons */
+/* ปุ่มเข้าสู่ระบบ / ลงทะเบียน */
 
 .home-account {
     display: flex;
@@ -149,13 +149,13 @@ body {
     font-weight: 600;
     text-align: left;
 }
-/* Website Introduction */
+/* แนะนำเว็บไซต์ */
 
 .home-intro {
     min-width: 0;
 }
 
-/* Video */
+/* วิดีโอ */
 
 .video-slot {
     display: block;
@@ -167,7 +167,7 @@ body {
     border: 1px solid #1c1c1c;
 }
 
-/* Advertisement Areas */
+/* พื้นที่โฆษณา */
 
 .advertisement-grid {
     margin-top: 42px;
@@ -190,7 +190,7 @@ body {
     text-align: center;
 }
 
-/* Footer */
+/* ส่วนท้าย */
 .home-footer,
 .page-footer {
     min-height: 44px;
@@ -211,7 +211,7 @@ body {
     text-decoration: underline;
 }
 
-/* Social icons: Discord, LINE, Instagram */
+/* ไอคอนโซเชียล: Discord, LINE, Instagram */
 .social-icons {
     display: flex;
     align-items: center;
@@ -245,7 +245,7 @@ body {
     background: #0c1209;
 }
 
-/* Home page behind the modal */
+/* หน้าแรกด้านหลังหน้าต่าง */
 
 .auth-background {
     position: fixed;
@@ -256,7 +256,7 @@ body {
     pointer-events: none;
 }
 
-/* Dark overlay */
+/* ฉากซ้อนสีเข้ม */
 
 .auth-backdrop {
     position: fixed;
@@ -264,7 +264,7 @@ body {
     background: rgba(0, 0, 0, 0.48);
 }
 
-/* Modal Window */
+/* หน้าต่างโมดัล */
 
 .auth-modal {
     position: fixed;
@@ -281,7 +281,7 @@ body {
     color: #111;
 }
 
-/* Modal Header */
+/* ส่วนหัวโมดัล */
 
 .auth-modal-header {
     min-height: 62px;
@@ -301,7 +301,7 @@ body {
     font-weight: 700;
 }
 
-/* Close Button */
+/* ปุ่มปิด */
 
 .auth-close {
     position: absolute;
@@ -320,7 +320,7 @@ body {
     color: #ff7777;
 }
 
-/* Form Area */
+/* พื้นที่แบบฟอร์ม */
 
 .auth-modal-content {
     padding: 16px 12px 20px;
@@ -358,7 +358,7 @@ body {
     outline: 2px solid #4b3528;
 }
 
-/* Submit Button */
+/* ปุ่มยืนยัน */
 
 .auth-modal button {
     display: block;
@@ -390,7 +390,7 @@ body {
     background: #eadfca;
 }
 
-/* Form Messages */
+/* ข้อความในแบบฟอร์ม */
 
 .field-note {
     margin: -8px 0 12px;
@@ -413,7 +413,7 @@ body {
     color: #b42318;
 }
 
-/* Switch Between Login and Register */
+/* สลับระหว่างเข้าสู่ระบบและลงทะเบียน */
 
 .auth-switch {
     margin-top: 16px;
@@ -454,7 +454,7 @@ body {
     }
 }
 
-/* Tablet and Mobile */
+/* แท็บเล็ตและโทรศัพท์มือถือ */
 
 @media (max-width: 680px) {
     .home-content {
@@ -511,7 +511,7 @@ body {
     }
 }
 
-/* Small Mobile */
+/* โทรศัพท์มือถือขนาดเล็ก */
 
 @media (max-width: 480px) {
     .announcement {

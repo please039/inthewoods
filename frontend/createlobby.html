@@ -181,7 +181,7 @@
             <span class="contact-link" id="contactLink">contact us</span>
 
             <div class="social-icons" id="socialIcons" aria-label="Social media">
-                <!-- Discord -->
+                <!-- ช่องทาง Discord -->
                 <span class="social-icon" aria-label="Discord">
                     <svg viewBox="0 0 40 32" aria-hidden="true">
                         <path
@@ -191,7 +191,7 @@
                     </svg>
                 </span>
 
-                <!-- LINE -->
+                <!-- ช่องทาง LINE -->
                 <span class="social-icon" aria-label="LINE">
                     <svg viewBox="0 0 40 40" aria-hidden="true">
                         <path
@@ -209,7 +209,7 @@
                     </svg>
                 </span>
 
-                <!-- Instagram -->
+                <!-- ช่องทาง Instagram -->
                 <span class="social-icon" aria-label="Instagram">
                     <svg viewBox="0 0 40 40" aria-hidden="true">
                         <rect
@@ -238,11 +238,11 @@
     </div>
 
     <script>
-        // อ่านภาษาที่ผู้ใช้เลือกไว้ในหน้า Settings
+        // อ่านภาษาที่ผู้ใช้เลือกไว้ในหน้าตั้งค่า
         const createLobbyLanguage =
             localStorage.getItem("inthewoods-language") === "th" ? "th" : "en";
 
-        // คำแปลของหน้า Create Lobby
+        // คำแปลของหน้าสร้างห้อง
         const createLobbyTranslations = {
             en: {
                 announcement: "Welcome everyone in to the woods hope u enjoy <3",
@@ -376,7 +376,7 @@
             });
         });
 
-        // ส่งข้อมูลสร้างห้องไปยัง backend
+        // ส่งข้อมูลสร้างห้องไปยังเซิร์ฟเวอร์
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
 
@@ -411,7 +411,7 @@
                 return;
             }
 
-            // ส่งชื่อห้อง รหัสผ่าน และจำนวนสมาชิกไป backend
+            // ส่งชื่อห้อง รหัสผ่าน และจำนวนสมาชิกไปยังเซิร์ฟเวอร์
             const lobbyData = {
                 roomName,
                 isLocked: password.length === 4,
@@ -440,7 +440,7 @@
                     );
                 }
 
-                // ตรวจสอบว่า backend ส่ง ID ห้องกลับมาหรือไม่
+                // ตรวจสอบว่าเซิร์ฟเวอร์ส่ง ID ห้องกลับมาหรือไม่
                 if (!result.room || !result.room.id) {
                     throw new Error(createLobbyText.missingRoomId);
                 }

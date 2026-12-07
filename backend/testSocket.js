@@ -2,11 +2,11 @@ const fs = require("fs");
 const readline = require("readline");
 const { io } = require("socket.io-client");
 
-// Get Arguments
+// อ่านอาร์กิวเมนต์
 const cookieFile = process.argv[2];
 const roomId = process.argv[3];
 
-// Check Arguments
+// ตรวจสอบอาร์กิวเมนต์
 if (!cookieFile || !roomId) {
 
     console.log("Usage: node backend/testSocket.js cookies.txt ROOM_ID");
@@ -15,10 +15,10 @@ if (!cookieFile || !roomId) {
 
 }
 
-// Read Cookie File
+// อ่านไฟล์คุกกี้
 const cookieLines = fs.readFileSync(cookieFile, "utf8").split("\n");
 
-// Parse Cookie
+// แยกวิเคราะห์คุกกี้
 const cookies = cookieLines
     .map((line) => line.startsWith("#HttpOnly_")
         ? line.substring("#HttpOnly_".length)
@@ -30,7 +30,7 @@ const cookies = cookieLines
     .map((fields) => `${fields[5]}=${fields[6]}`)
     .join("; ");
 
-// Connect Socket
+// เชื่อมต่อซ็อกเก็ต
 const socket = io("http://localhost:3000", {
 
     extraHeaders: {
@@ -39,18 +39,18 @@ const socket = io("http://localhost:3000", {
 
 });
 
-// Create Terminal Input
+// สร้างช่องรับข้อมูลจากเทอร์มินัล
 const terminal = readline.createInterface({
     input: process.stdin,
     output: process.stdout
 });
 
-// Socket Connected
+// เชื่อมต่อซ็อกเก็ตแล้ว
 socket.on("connect", () => {
 
     console.log("Socket Connected:", socket.id);
 
-    // Join Chat Room
+    // เข้าร่วมห้องแชต
     socket.emit("joinRoom", roomId);
 
     console.log("\nCommands:");
@@ -60,7 +60,7 @@ socket.on("connect", () => {
 
 });
 
-// Receive Room Members
+// รับรายชื่อสมาชิกในห้อง
 socket.on("roomMembers", (data) => {
 
     console.log("\n========== ONLINE MEMBERS ==========");
@@ -85,28 +85,28 @@ socket.on("roomMembers", (data) => {
 
 });
 
-// Join Room Error
+// ข้อผิดพลาดในการเข้าร่วมห้อง
 socket.on("joinRoomError", (data) => {
 
     console.log("Join Room Error:", data);
 
 });
 
-// Join Confirmation
+// ยืนยันการเข้าร่วมห้อง
 socket.on("joinedRoom", (data) => {
 
     console.log("Joined Room:", data);
 
 });
 
-// Receive Message History
+// รับประวัติข้อความ
 socket.on("messageHistory", (data) => {
 
     console.log("Message History Loaded:", data.messages.length);
 
 });
 
-// Receive New Message
+// รับข้อความใหม่
 socket.on("newMessage", (data) => {
 
     console.log("\n========== NEW MESSAGE ==========");
@@ -121,54 +121,54 @@ socket.on("newMessage", (data) => {
 
 });
 
-// Message Error
+// ข้อผิดพลาดของข้อความ
 socket.on("messageError", (data) => {
 
     console.log("Message Error:", data);
 
 });
 
-// Leave Confirmation
+// ยืนยันการออกจากห้อง
 socket.on("leftRoom", (data) => {
 
     console.log("Left Room:", data);
 
 });
 
-// Leave Error
+// ข้อผิดพลาดในการออกจากห้อง
 socket.on("leaveRoomError", (data) => {
 
     console.log("Leave Room Error:", data);
 
 });
 
-// Socket Error
+// ข้อผิดพลาดของซ็อกเก็ต
 socket.on("connect_error", (error) => {
 
     console.log("Socket Connection Error:", error.message);
 
 });
 
-// Disconnect
+// ตัดการเชื่อมต่อ
 socket.on("disconnect", (reason) => {
 
     console.log("Socket Disconnected:", reason);
 
 });
 
-// Terminal Commands
+// คำสั่งเทอร์มินัล
 terminal.on("line", (command) => {
 
     const input = command.trim();
 
-    // Leave Room
+    // ออกจากห้อง
     if (input.toLowerCase() === "leave") {
 
         socket.emit("leaveRoom", roomId);
 
     }
 
-    // Disconnect Socket
+    // ตัดการเชื่อมต่อซ็อกเก็ต
     else if (input.toLowerCase() === "exit") {
 
         socket.disconnect();
@@ -177,7 +177,7 @@ terminal.on("line", (command) => {
 
     }
 
-    // Send Message
+    // ส่งข้อความ
     else if (input.length > 0) {
 
         socket.emit("sendMessage", {

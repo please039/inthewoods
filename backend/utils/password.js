@@ -1,6 +1,6 @@
 const bcrypt = require("bcrypt");
 
-// Hash Password
+// แฮชรหัสผ่าน
 const hashPassword = async (password) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -9,7 +9,7 @@ const hashPassword = async (password) => {
 
 };
 
-// Compare Password
+// เปรียบเทียบรหัสผ่าน
 const comparePassword = async (password, hashedPassword) => {
 
     const isMatch = await bcrypt.compare(password, hashedPassword);

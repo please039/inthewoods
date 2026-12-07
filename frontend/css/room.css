@@ -45,7 +45,7 @@ button:disabled {
     display: none !important;
 }
 
-/* Header */
+/* ส่วนหัว */
 
 .room-header {
     position: relative;
@@ -89,7 +89,7 @@ button:disabled {
     white-space: nowrap;
 }
 
-/* Main room area */
+/* พื้นที่หลักของห้อง */
 
 .room-stage {
     position: relative;
@@ -133,7 +133,7 @@ button:disabled {
     height: 48px;
 }
 
-/* Room logo */
+/* โลโก้ห้อง */
 
 .stage-logo {
     position: absolute;
@@ -153,7 +153,7 @@ button:disabled {
 }
 
 
-/* Top-right controls */
+/* ปุ่มควบคุมมุมขวาบน */
 
 .room-actions {
     position: absolute;
@@ -191,7 +191,7 @@ button:disabled {
     white-space: nowrap;
 }
 
-/* Pop-up windows */
+/* หน้าต่างป๊อปอัป */
 
 .popup {
     position: absolute;
@@ -213,7 +213,7 @@ button:disabled {
     font-size: 18px;
 }
 
-/* Member list */
+/* รายชื่อสมาชิก */
 
 .member-list {
     display: flex;
@@ -260,7 +260,7 @@ button:disabled {
     font-size: 16px;
 }
 
-/* Mute button in the Members list */
+/* ปุ่มปิดเสียงในรายชื่อสมาชิก */
 
 .member-mute-button {
     min-height: 34px;
@@ -302,7 +302,7 @@ button:disabled {
     line-height: 1;
 }
 
-/* Settings */
+/* การตั้งค่า */
 
 .settings-controls {
     display: grid;
@@ -334,7 +334,7 @@ button:disabled {
     cursor: pointer;
 }
 
-/* Members positioned around the room */
+/* สมาชิกที่จัดวางรอบห้อง */
 
 .member-stage {
     position: absolute;
@@ -409,7 +409,7 @@ button:disabled {
     white-space: nowrap;
 }
 
-/* Mic status shown on the stage */
+/* สถานะไมโครโฟนที่แสดงบนเวที */
 
 .member-mic-status {
     display: inline-flex;
@@ -457,7 +457,7 @@ button:disabled {
     color: #ff7777;
 }
 
-/* Chat area */
+/* พื้นที่แชต */
 
 .bottom-chat {
     position: absolute;
@@ -589,7 +589,7 @@ button:disabled {
     height: 34px;
 }
 
-/* Footer */
+/* ส่วนท้าย */
 
 .page-footer {
     min-height: 44px;
@@ -651,7 +651,7 @@ button:disabled {
     display: none;
 }
 
-/* Responsive */
+/* การปรับตามขนาดหน้าจอ */
 
 @media (max-width: 700px) {
     .room-header {

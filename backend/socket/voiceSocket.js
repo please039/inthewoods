@@ -1,6 +1,6 @@
 const Room = require("../models/Room");
 
-// Get Other Voice Members
+// ดึงสมาชิกคนอื่นในห้องเสียง
 const getVoicePeers = async (io, roomId, excludeSocketId) => {
     const sockets = await io.in(roomId).fetchSockets();
 
@@ -17,7 +17,7 @@ const getVoicePeers = async (io, roomId, excludeSocketId) => {
         }));
 };
 
-// Notify Voice Members
+// แจ้งสมาชิกในห้องเสียง
 const notifyVoiceMembers = async (io, roomId, event, data) => {
     const peers = await getVoicePeers(io, roomId, null);
 
@@ -26,11 +26,11 @@ const notifyVoiceMembers = async (io, roomId, event, data) => {
     });
 };
 
-// Initialize Voice Socket
+// เริ่มต้นการเชื่อมต่อซ็อกเก็ตเสียง
 const voiceSocket = (io) => {
     io.on("connection", (socket) => {
 
-        // Join Voice Chat
+        // เข้าร่วมห้องเสียง
         socket.on("voiceJoin", async () => {
             try {
                 const roomId = socket.data.activeRoomId;
@@ -105,7 +105,7 @@ const voiceSocket = (io) => {
             }
         });
 
-        // Update Microphone Mute Status
+        // อัปเดตสถานะปิดเสียงไมโครโฟน
         socket.on("voiceMute", async (data) => {
             try {
                     console.log("VOICE MUTE RECEIVED:", data);
@@ -151,7 +151,7 @@ const voiceSocket = (io) => {
             }
         });
 
-        // Leave Voice Chat
+        // ออกจากห้องเสียง
         const leaveVoice = async () => {
             try {
                 const roomId = socket.data.voiceRoomId;
@@ -182,7 +182,7 @@ const voiceSocket = (io) => {
 
         socket.on("voiceLeave", leaveVoice);
 
-        // Send WebRTC Signal
+        // ส่งสัญญาณ WebRTC
         socket.on("voiceSignal", async (data) => {
             try {
                 const roomId = socket.data.voiceRoomId;

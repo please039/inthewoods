@@ -30,7 +30,7 @@ button {
     cursor: pointer;
 }
 
-/* Full page */
+/* ทั้งหน้า */
 .home-page {
     width: 100%;
     min-height: 100vh;
@@ -40,7 +40,7 @@ button {
     background: #073b43;
 }
 
-/* Announcement */
+/* ประกาศ */
 .announcement-bar {
     min-height: 44px;
     padding: 8px 20px;
@@ -63,7 +63,7 @@ button {
     line-height: 1.3;
 }
 
-/* Main area */
+/* พื้นที่หลัก */
 .home-main {
     position: relative;
     flex: 1;
@@ -83,7 +83,7 @@ button {
         url("/image/camp.jpg") center / cover no-repeat;
 }
 
-/* Logo */
+/* โลโก้ */
 .home-logo {
     grid-column: 1 / -1;
     justify-self: center;
@@ -93,7 +93,7 @@ button {
     object-fit: contain;
 }
 
-/* Settings button */
+/* ปุ่มตั้งค่า */
 .settings-button {
     position: absolute;
     top: 24px;
@@ -120,7 +120,7 @@ button {
     outline-offset: 5px;
 }
 
-/* Profile card */
+/* การ์ดโปรไฟล์ */
 .profile-card {
     position: relative;
     top: -25px;
@@ -138,7 +138,7 @@ button {
     border-radius: 15px;
 }
 
-/* Large profile picture area */
+/* พื้นที่รูปโปรไฟล์ขนาดใหญ่ */
 .profile-picture {
     position: relative;
     flex: 1 1 auto;
@@ -151,7 +151,7 @@ button {
     border-radius: 3px;
 }
 
-/* Uploaded profile picture: stay inside the frame without cropping */
+/* แสดงรูปโปรไฟล์ที่อัปโหลดภายในกรอบโดยไม่ตัดภาพ */
 .profile-picture img {
     position: absolute;
     inset: 0;
@@ -163,12 +163,12 @@ button {
     background: #e8d3ae;
 }
 
-/* Hide the silhouette when an uploaded image exists */
+/* ซ่อนภาพเงาเมื่อมีรูปที่อัปโหลดแล้ว */
 .profile-picture:has(img) svg {
     display: none;
 }
 
-/* Silhouette shown when there is no uploaded image */
+/* แสดงภาพเงาเมื่อไม่มีรูปที่อัปโหลด */
 .profile-picture svg {
     display: block;
     width: 55%;
@@ -177,7 +177,7 @@ button {
     max-height: 180px;
 }
 
-/* Profile icon button below the picture */
+/* ปุ่มไอคอนโปรไฟล์ใต้รูป */
 .profile-button {
     position: relative;
     z-index: 2;
@@ -192,7 +192,7 @@ button {
     color: #171717;
 }
 
-/* Icon inside the profile button */
+/* ไอคอนภายในปุ่มโปรไฟล์ */
 .profile-button svg {
     display: block;
     width: 32px;
@@ -204,7 +204,7 @@ button {
     stroke-linejoin: round;
 }
 
-/* Join and create buttons */
+/* ปุ่มเข้าร่วมและสร้าง */
 .lobby-actions {
     width: min(100%, 390px);
     justify-self: center;
@@ -214,7 +214,7 @@ button {
     gap: clamp(18px, 3vh, 30px);
 }
 
-/* Keep User Online in its original position */
+/* คงตำแหน่งเดิมของป้ายสถานะออนไลน์ */
 .online-count {
     margin-top: 5px;
     color: #fffaf0;
@@ -222,7 +222,7 @@ button {
     text-align: left;
 }
 
-/* Move only the two lobby buttons upward */
+/* เลื่อนเฉพาะปุ่มล็อบบี้สองปุ่มขึ้นด้านบน */
 .lobby-action-button {
     position: relative;
     top: -25px;
@@ -250,7 +250,7 @@ button {
     box-shadow: 2px 2px 0 #2b1509;
 }
 
-/* Footer */
+/* ส่วนท้าย */
 .home-footer,
 .page-footer {
     min-height: 44px;
@@ -271,7 +271,7 @@ button {
     text-decoration: underline;
 }
 
-/* Social icons: Discord, LINE, Instagram */
+/* ไอคอนโซเชียล: Discord, LINE, Instagram */
 .social-icons {
     display: flex;
     align-items: center;
@@ -295,7 +295,7 @@ button {
     height: 100%;
 }
 
-/* Laptop and smaller screens */
+/* แล็ปท็อปและหน้าจอขนาดเล็กกว่า */
 @media (max-width: 800px) {
     .home-main {
         column-gap: 28px;
@@ -313,7 +313,7 @@ button {
     }
 }
 
-/* Mobile */
+/* โทรศัพท์มือถือ */
 @media (max-width: 600px) {
     .announcement-bar {
         padding: 8px 12px;
@@ -377,7 +377,7 @@ button {
     }
 }
 
-/* Short screens */
+/* หน้าจอที่มีความสูงน้อย */
 @media (max-height: 650px) and (min-width: 601px) {
     .home-main {
         min-height: 560px;
