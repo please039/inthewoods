@@ -10,6 +10,24 @@
         [hidden] {
             display: none !important;
         }
+
+        /* ปิดการคลิกรูปโปรไฟล์เมื่อยังไม่ได้เข้าโหมดแก้ไข */
+        .avatar-card:not(.is-editing) .avatar-upload,
+        .avatar-card:not(.is-editing) .avatar-action {
+            pointer-events: none;
+            cursor: default;
+        }
+
+        .avatar-card:not(.is-editing) .change-avatar {
+            display: none;
+        }
+
+        /* เปิดการคลิกรูปโปรไฟล์เมื่ออยู่ในโหมดแก้ไข */
+        .avatar-card.is-editing .avatar-upload,
+        .avatar-card.is-editing .avatar-action {
+            pointer-events: auto;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -40,9 +58,11 @@
             </a>
 
             <!-- Profile picture -->
-            <section class="avatar-card" aria-label="Profile picture" data-i18n-aria="profilePicture">
+            <section class="avatar-card" id="avatar-card"
+                aria-label="Profile picture" data-i18n-aria="profilePicture">
 
-                <label class="avatar-upload" for="avatar-input">
+                <label class="avatar-upload" id="avatar-upload" for="avatar-input"
+                    aria-disabled="true">
                     <img class="avatar-image" id="avatar-preview" alt="Your profile picture" hidden>
 
                     <svg class="avatar-placeholder" id="avatar-placeholder"
@@ -54,12 +74,13 @@
                     <span class="change-avatar" data-i18n="changeAvatar">CHANGE AVATAR</span>
                 </label>
 
-                <input type="file" id="avatar-input" accept="image/*" hidden>
+                <input type="file" id="avatar-input" accept="image/*" hidden disabled>
 
                 <div class="avatar-actions">
-                    <label class="avatar-action active" for="avatar-input"
+                    <label class="avatar-action" id="avatar-action" for="avatar-input"
                         aria-label="Change avatar" data-i18n-aria="changeAvatar"
-                        title="Change avatar" data-i18n-title="changeAvatar">
+                        title="Change avatar" data-i18n-title="changeAvatar"
+                        aria-disabled="true">
                         <svg viewBox="0 0 48 48" aria-hidden="true">
                             <circle cx="24" cy="24" r="21"></circle>
                             <circle cx="24" cy="17" r="7"></circle>
@@ -188,7 +209,9 @@
     </div>
 
     <script>
+        // =========================
         // Language settings
+        // =========================
         const profileTranslations = {
             th: {
                 announcement: "ยินดีต้อนรับเข้าสู่ INTHEWOODS ขอให้สนุกนะ <3",
@@ -210,11 +233,9 @@
                 loading: "กำลังโหลด...",
                 chooseImage: "กรุณาเลือกไฟล์รูปภาพ",
                 imageTooLarge: "กรุณาเลือกรูปภาพที่มีขนาดไม่เกิน 5 MB",
-                usernameEditAlert: "ยังไม่สามารถแก้ไขชื่อผู้ใช้ได้",
                 emptyDisplayName: "ชื่อที่แสดงต้องไม่เป็นค่าว่าง",
                 displayNameTooLong: "ชื่อที่แสดงต้องมีความยาวไม่เกิน 30 ตัวอักษร",
                 saving: "กำลังบันทึก...",
-                saveChanges: "บันทึกการเปลี่ยนแปลง",
                 profileUpdated: "อัปเดตโปรไฟล์เรียบร้อยแล้ว",
                 loadProfileFailed: "ไม่สามารถโหลดโปรไฟล์ได้",
                 saveProfileFailed: "ไม่สามารถบันทึกโปรไฟล์ได้",
@@ -229,6 +250,7 @@
                 myProfile: "My profile",
                 myProfileHeading: "MY PROFILE",
                 closeProfile: "Close profile",
+                editProfile: "EDIT USER PROFILE",
                 editUserProfile: "EDIT USER PROFILE",
                 displayName: "DISPLAY NAME",
                 username: "USERNAME",
@@ -241,7 +263,6 @@
                 loading: "Loading...",
                 chooseImage: "Please choose an image file.",
                 imageTooLarge: "Please choose an image smaller than 5 MB.",
-                usernameEditAlert: "Username editing is not available yet.",
                 emptyDisplayName: "Display name cannot be empty.",
                 displayNameTooLong: "Display name must not exceed 30 characters.",
                 saving: "SAVING...",
@@ -259,7 +280,9 @@
 
         function profileText(key) {
             const language = getProfileLanguage();
-            return profileTranslations[language][key] || profileTranslations.en[key] || key;
+            return profileTranslations[language][key]
+                || profileTranslations.en[key]
+                || key;
         }
 
         function applyProfileLanguage() {
@@ -308,14 +331,22 @@
 
         applyProfileLanguage();
 
+        // =========================
         // Profile picture elements
+        // =========================
+        const avatarCard = document.getElementById("avatar-card");
         const avatarInput = document.getElementById("avatar-input");
+        const avatarUpload = document.getElementById("avatar-upload");
+        const avatarAction = document.getElementById("avatar-action");
+
         const avatarPreview = document.getElementById("avatar-preview");
         const smallAvatarPreview = document.getElementById("small-avatar-preview");
         const avatarPlaceholder = document.getElementById("avatar-placeholder");
         const smallAvatarPlaceholder = document.getElementById("small-avatar-placeholder");
 
+        // =========================
         // Profile information elements
+        // =========================
         const editProfileButton = document.getElementById("edit-profile-button");
         const editUsernameButton = document.getElementById("edit-username-button");
         const saveArea = document.getElementById("profile-save-area");
@@ -334,7 +365,11 @@
         let selectedAvatarFile = null;
         let previewObjectUrl = null;
         let imageLoadId = 0;
+        let isEditing = false;
 
+        // =========================
+        // Profile image display
+        // =========================
         function hideAllProfileImages() {
             avatarPreview.hidden = true;
             smallAvatarPreview.hidden = true;
@@ -421,6 +456,9 @@
             showProfileImage(originalProfileImage);
         }
 
+        // =========================
+        // API request helper
+        // =========================
         async function requestJSON(url, options = {}) {
             const response = await fetch(url, {
                 credentials: "same-origin",
@@ -442,6 +480,9 @@
             return data;
         }
 
+        // =========================
+        // Load profile from server
+        // =========================
         async function loadProfile() {
             hideAllProfileImages();
 
@@ -458,9 +499,23 @@
             }
         }
 
+        // =========================
+        // Start editing
+        // =========================
         function startEditing() {
+            if (isEditing) return;
+
+            isEditing = true;
+
+            avatarCard.classList.add("is-editing");
+            avatarInput.disabled = false;
+
+            avatarUpload.setAttribute("aria-disabled", "false");
+            avatarAction.setAttribute("aria-disabled", "false");
+
             displayNameText.hidden = true;
             displayNameInput.hidden = false;
+            displayNameInput.value = originalDisplayName;
 
             saveArea.hidden = false;
             editProfileButton.hidden = true;
@@ -468,7 +523,18 @@
             displayNameInput.focus();
         }
 
+        // =========================
+        // Stop editing
+        // =========================
         function stopEditing() {
+            isEditing = false;
+
+            avatarCard.classList.remove("is-editing");
+            avatarInput.disabled = true;
+
+            avatarUpload.setAttribute("aria-disabled", "true");
+            avatarAction.setAttribute("aria-disabled", "true");
+
             displayNameText.hidden = false;
             displayNameInput.hidden = true;
 
@@ -476,7 +542,15 @@
             editProfileButton.hidden = false;
         }
 
+        // =========================
+        // Choose a new profile image
+        // =========================
         avatarInput.addEventListener("change", function () {
+            if (!isEditing) {
+                this.value = "";
+                return;
+            }
+
             const file = this.files[0];
 
             if (!file) return;
@@ -500,9 +574,14 @@
             }
 
             previewObjectUrl = URL.createObjectURL(file);
+
+            // แสดงรูปตัวอย่างในหน้าเว็บก่อน ยังไม่อัปโหลดขึ้นเซิร์ฟเวอร์
             showProfileImage(previewObjectUrl);
         });
 
+        // =========================
+        // Edit buttons
+        // =========================
         editProfileButton.addEventListener("click", startEditing);
 
         document.querySelectorAll('[data-edit="display-name"]').forEach(function (button) {
@@ -510,10 +589,15 @@
         });
 
         editUsernameButton.addEventListener("click", function () {
-            alert(profileText("usernameEditAlert"));
+            alert(profileText("usernameEditUnavailable"));
         });
 
+        // =========================
+        // Save profile
+        // =========================
         saveButton.addEventListener("click", async function () {
+            if (!isEditing) return;
+
             const newDisplayName = displayNameInput.value.trim();
 
             if (!newDisplayName) {
@@ -527,9 +611,11 @@
             }
 
             saveButton.disabled = true;
+            cancelButton.disabled = true;
             saveButton.textContent = profileText("saving");
 
             try {
+                // บันทึกชื่อที่แสดง
                 const profileData = await requestJSON("/profile/me", {
                     method: "PUT",
                     headers: {
@@ -542,6 +628,7 @@
 
                 displayProfile(profileData.user);
 
+                // อัปโหลดรูปเฉพาะเมื่อผู้ใช้เลือกรูปใหม่และกด Save
                 if (selectedAvatarFile) {
                     const formData = new FormData();
                     formData.append("profileImage", selectedAvatarFile);
@@ -552,30 +639,38 @@
                     });
 
                     displayProfile(imageData.user);
+                }
 
-                    selectedAvatarFile = null;
-                    avatarInput.value = "";
+                selectedAvatarFile = null;
+                avatarInput.value = "";
 
-                    if (previewObjectUrl) {
-                        URL.revokeObjectURL(previewObjectUrl);
-                        previewObjectUrl = null;
-                    }
+                if (previewObjectUrl) {
+                    URL.revokeObjectURL(previewObjectUrl);
+                    previewObjectUrl = null;
                 }
 
                 stopEditing();
                 alert(profileText("profileUpdated"));
+
             } catch (error) {
                 console.error("Save Profile Error:", error);
                 alert(error.message || profileText("saveProfileFailed"));
+
             } finally {
                 saveButton.disabled = false;
+                cancelButton.disabled = false;
                 saveButton.textContent = profileText("saveChanges");
             }
         });
 
+        // =========================
+        // Cancel editing
+        // =========================
         cancelButton.addEventListener("click", function () {
+            // คืนค่าชื่อเดิม
             displayNameInput.value = originalDisplayName;
 
+            // ล้างรูปที่เลือกไว้ แต่ยังไม่ได้บันทึก
             selectedAvatarFile = null;
             avatarInput.value = "";
 
@@ -584,10 +679,13 @@
                 previewObjectUrl = null;
             }
 
+            // คืนรูปโปรไฟล์เดิมจากเซิร์ฟเวอร์
             showProfileImage(originalProfileImage);
+
             stopEditing();
         });
 
+        // Load profile when the page opens
         loadProfile();
     </script>
 

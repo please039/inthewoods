@@ -628,3 +628,24 @@ button {
         font-size: 15px;
     }
 }
+/* Avatar is locked until Edit User Profile is clicked */
+.avatar-card:not(.is-editing) .avatar-upload,
+.avatar-card:not(.is-editing) .avatar-action {
+    pointer-events: none;
+    cursor: default;
+}
+
+.avatar-card:not(.is-editing) .change-avatar {
+    display: none;
+}
+
+.avatar-card.is-editing .avatar-upload,
+.avatar-card.is-editing .avatar-action {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.avatar-card.is-editing .avatar-upload:hover .change-avatar,
+.avatar-card.is-editing .avatar-upload:focus-within .change-avatar {
+    opacity: 1;
+}
