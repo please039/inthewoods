@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Join Lobby | INTHEWOODS</title>
+
     <script src="/js/ambient-audio.js" defer></script>
     <link rel="stylesheet" href="/css/joinlobby.css">
+
+   
 </head>
 
 <body>
@@ -80,6 +83,7 @@
             </div>
         </main>
 
+        <!-- Footer -->
         <footer class="home-footer">
             <span class="contact-link" id="contactLink">contact us</span>
 
@@ -116,6 +120,85 @@
         </footer>
     </div>
 
+    <!-- Password modal -->
+    <div
+        class="password-modal"
+        id="passwordModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="passwordModalTitle"
+        aria-hidden="true"
+    >
+        <form class="password-modal-box" id="passwordForm">
+            <button
+                class="password-modal-close"
+                id="passwordModalClose"
+                type="button"
+                aria-label="Close password dialog"
+            >
+                <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <path d="M7 2 20 15 33 2 38 7 25 20 38 33 33 38 20 25 7 38 2 33 15 20 2 7Z"/>
+                </svg>
+            </button>
+
+            <h2 class="password-modal-title" id="passwordModalTitle">
+                PASSWORD
+            </h2>
+
+            <div class="password-entry-row">
+                <div class="password-boxes" id="passwordBoxes">
+                    <input
+                        class="password-box"
+                        type="password"
+                        inputmode="text"
+                        maxlength="1"
+                        autocomplete="off"
+                        aria-label="Password character 1"
+                    >
+                    <input
+                        class="password-box"
+                        type="password"
+                        inputmode="text"
+                        maxlength="1"
+                        autocomplete="off"
+                        aria-label="Password character 2"
+                    >
+                    <input
+                        class="password-box"
+                        type="password"
+                        inputmode="text"
+                        maxlength="1"
+                        autocomplete="off"
+                        aria-label="Password character 3"
+                    >
+                    <input
+                        class="password-box"
+                        type="password"
+                        inputmode="text"
+                        maxlength="1"
+                        autocomplete="off"
+                        aria-label="Password character 4"
+                    >
+                </div>
+
+                <button
+                    class="password-submit"
+                    id="passwordSubmit"
+                    type="submit"
+                    aria-label="Submit password"
+                >
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                        <path d="M28 7H41V41H28"></path>
+                        <path d="M4 24H31"></path>
+                        <path d="M20 13L31 24L20 35"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <p class="password-error" id="passwordError" role="status"></p>
+        </form>
+    </div>
+
     <script>
         // Read the language selected in Settings
         const joinLobbyLanguage =
@@ -139,7 +222,7 @@
                 full: "FULL",
                 locked: "LOCKED",
                 joining: "JOINING...",
-                enterPassword: "Enter this room's password:",
+                enterPassword: "PASSWORD",
                 couldNotJoin: "Could not join room.",
                 missingRoomId: "Joined room, but the room ID was not returned.",
                 contactUs: "contact us",
@@ -162,7 +245,7 @@
                 full: "เต็ม",
                 locked: "ห้องมีรหัสผ่าน",
                 joining: "กำลังเข้าร่วม...",
-                enterPassword: "กรุณาใส่รหัสผ่านของห้องนี้:",
+                enterPassword: "รหัสผ่าน",
                 couldNotJoin: "ไม่สามารถเข้าร่วมห้องได้",
                 missingRoomId: "เข้าร่วมห้องแล้ว แต่ระบบไม่ได้ส่ง Room ID กลับมา",
                 contactUs: "ติดต่อเรา",
@@ -199,6 +282,9 @@
                 "aria-label",
                 joinLobbyText.socialMedia
             );
+
+            document.getElementById("passwordModalTitle").textContent =
+                joinLobbyText.enterPassword;
         }
 
         applyJoinLobbyLanguage();
@@ -206,7 +292,51 @@
         const roomList = document.getElementById("roomList");
         const roomSearch = document.getElementById("roomSearch");
 
+        const passwordModal = document.getElementById("passwordModal");
+        const passwordForm = document.getElementById("passwordForm");
+        const passwordBoxes = Array.from(
+            document.querySelectorAll(".password-box")
+        );
+        const passwordSubmit = document.getElementById("passwordSubmit");
+        const passwordModalClose = document.getElementById("passwordModalClose");
+        const passwordError = document.getElementById("passwordError");
+
         let searchTimer;
+        let selectedRoom = null;
+        let selectedJoinButton = null;
+
+        // Open the custom password modal
+        function openPasswordModal(room, button) {
+            selectedRoom = room;
+            selectedJoinButton = button;
+
+            passwordForm.reset();
+            passwordError.textContent = "";
+            passwordBoxes.forEach((box) => {
+                box.classList.remove("is-invalid");
+            });
+
+            passwordModal.classList.add("is-open");
+            passwordModal.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+
+            passwordBoxes[0].focus();
+        }
+
+        // Close the custom password modal
+        function closePasswordModal() {
+            passwordModal.classList.remove("is-open");
+            passwordModal.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+
+            selectedRoom = null;
+            selectedJoinButton = null;
+        }
+
+        // Collect the password from the four boxes
+        function getEnteredPassword() {
+            return passwordBoxes.map((box) => box.value).join("");
+        }
 
         // Load room list from the backend
         async function loadRooms(search = "") {
@@ -380,18 +510,18 @@
             return card;
         }
 
-        // Join the selected room by its name
+        // Join the selected room
         async function joinRoom(room, button) {
-            let password = "";
-
             if (room.isLocked) {
-                password = window.prompt(joinLobbyText.enterPassword);
-
-                if (password === null) {
-                    return;
-                }
+                openPasswordModal(room, button);
+                return;
             }
 
+            await submitJoinRoom(room, button, "");
+        }
+
+        // Send the join request to the backend
+        async function submitJoinRoom(room, button, password) {
             button.disabled = true;
             button.textContent = joinLobbyText.joining;
 
@@ -423,11 +553,109 @@
                 window.location.href =
                     `/room/${encodeURIComponent(result.roomId)}`;
             } catch (error) {
-                window.alert(error.message);
+                if (room.isLocked) {
+                    passwordError.textContent = error.message;
+                    passwordBoxes.forEach((box) => {
+                        box.classList.add("is-invalid");
+                    });
+                    passwordBoxes[0].focus();
+                } else {
+                    window.alert(error.message);
+                }
+
                 button.disabled = false;
                 button.textContent = joinLobbyText.join;
             }
         }
+
+        // Handle password modal submission
+        passwordForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            if (!selectedRoom || !selectedJoinButton) {
+                return;
+            }
+
+            const password = getEnteredPassword();
+
+            if (!password) {
+                passwordError.textContent =
+                    joinLobbyLanguage === "th"
+                        ? "กรุณากรอกรหัสผ่าน"
+                        : "Please enter the password.";
+
+                passwordBoxes[0].focus();
+                return;
+            }
+
+            passwordSubmit.disabled = true;
+
+            await submitJoinRoom(
+                selectedRoom,
+                selectedJoinButton,
+                password
+            );
+
+            passwordSubmit.disabled = false;
+        });
+
+        // Move to the next box after typing one character
+        passwordBoxes.forEach((box, index) => {
+            box.addEventListener("input", () => {
+                box.value = box.value.slice(0, 1);
+                box.classList.remove("is-invalid");
+                passwordError.textContent = "";
+
+                if (box.value && index < passwordBoxes.length - 1) {
+                    passwordBoxes[index + 1].focus();
+                }
+            });
+
+            // Move backward with Backspace when the current box is empty
+            box.addEventListener("keydown", (event) => {
+                if (
+                    event.key === "Backspace" &&
+                    !box.value &&
+                    index > 0
+                ) {
+                    passwordBoxes[index - 1].focus();
+                }
+
+                if (event.key === "Escape") {
+                    closePasswordModal();
+                }
+            });
+
+            // Support pasting a password into the first box
+            box.addEventListener("paste", (event) => {
+                event.preventDefault();
+
+                const pastedText = event.clipboardData
+                    .getData("text")
+                    .slice(0, passwordBoxes.length);
+
+                pastedText.split("").forEach((character, characterIndex) => {
+                    passwordBoxes[characterIndex].value = character;
+                });
+
+                const nextIndex = Math.min(
+                    pastedText.length,
+                    passwordBoxes.length - 1
+                );
+
+                passwordBoxes[nextIndex].focus();
+            });
+        });
+
+        // Close modal using the X button
+        passwordModalClose.addEventListener("click", closePasswordModal);
+
+        // Close modal by clicking outside the box
+        passwordModal.addEventListener("click", (event) => {
+            if (event.target === passwordModal) {
+                closePasswordModal();
+            }
+        });
 
         // Search while the user types
         roomSearch.addEventListener("input", () => {
