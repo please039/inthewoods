@@ -6,29 +6,6 @@
     <title>My Profile | INTHEWOODS</title>
     <link rel="stylesheet" href="/css/profile.css">
 
-    <style>
-        [hidden] {
-            display: none !important;
-        }
-
-        /* ปิดการคลิกรูปโปรไฟล์เมื่อยังไม่ได้เข้าโหมดแก้ไข */
-        .avatar-card:not(.is-editing) .avatar-upload,
-        .avatar-card:not(.is-editing) .avatar-action {
-            pointer-events: none;
-            cursor: default;
-        }
-
-        .avatar-card:not(.is-editing) .change-avatar {
-            display: none;
-        }
-
-        /* เปิดการคลิกรูปโปรไฟล์เมื่ออยู่ในโหมดแก้ไข */
-        .avatar-card.is-editing .avatar-upload,
-        .avatar-card.is-editing .avatar-action {
-            pointer-events: auto;
-            cursor: pointer;
-        }
-    </style>
 </head>
 <body>
 
@@ -233,6 +210,7 @@
                 loading: "กำลังโหลด...",
                 chooseImage: "กรุณาเลือกไฟล์รูปภาพ",
                 imageTooLarge: "กรุณาเลือกรูปภาพที่มีขนาดไม่เกิน 5 MB",
+                usernameEditAlert: "ยังไม่สามารถแก้ไขชื่อผู้ใช้ได้",
                 emptyDisplayName: "ชื่อที่แสดงต้องไม่เป็นค่าว่าง",
                 displayNameTooLong: "ชื่อที่แสดงต้องมีความยาวไม่เกิน 30 ตัวอักษร",
                 saving: "กำลังบันทึก...",
@@ -250,7 +228,6 @@
                 myProfile: "My profile",
                 myProfileHeading: "MY PROFILE",
                 closeProfile: "Close profile",
-                editProfile: "EDIT USER PROFILE",
                 editUserProfile: "EDIT USER PROFILE",
                 displayName: "DISPLAY NAME",
                 username: "USERNAME",
@@ -263,6 +240,7 @@
                 loading: "Loading...",
                 chooseImage: "Please choose an image file.",
                 imageTooLarge: "Please choose an image smaller than 5 MB.",
+                usernameEditAlert: "Username editing is not available yet.",
                 emptyDisplayName: "Display name cannot be empty.",
                 displayNameTooLong: "Display name must not exceed 30 characters.",
                 saving: "SAVING...",
@@ -280,6 +258,7 @@
 
         function profileText(key) {
             const language = getProfileLanguage();
+
             return profileTranslations[language][key]
                 || profileTranslations.en[key]
                 || key;
@@ -481,7 +460,7 @@
         }
 
         // =========================
-        // Load profile from server
+        // Load profile
         // =========================
         async function loadProfile() {
             hideAllProfileImages();
@@ -501,8 +480,9 @@
 
         // =========================
         // Start editing
+        // focusDisplayName = true จะโฟกัสช่องชื่อ
         // =========================
-        function startEditing() {
+        function startEditing(focusDisplayName = false) {
             if (isEditing) return;
 
             isEditing = true;
@@ -520,7 +500,10 @@
             saveArea.hidden = false;
             editProfileButton.hidden = true;
 
-            displayNameInput.focus();
+            // โฟกัสช่องชื่อเฉพาะเมื่อกดปุ่ม EDIT ข้าง DISPLAY NAME
+            if (focusDisplayName) {
+                displayNameInput.focus();
+            }
         }
 
         // =========================
@@ -543,7 +526,7 @@
         }
 
         // =========================
-        // Choose a new profile image
+        // Choose profile image
         // =========================
         avatarInput.addEventListener("change", function () {
             if (!isEditing) {
@@ -575,21 +558,28 @@
 
             previewObjectUrl = URL.createObjectURL(file);
 
-            // แสดงรูปตัวอย่างในหน้าเว็บก่อน ยังไม่อัปโหลดขึ้นเซิร์ฟเวอร์
+            // แสดงตัวอย่างในหน้าเว็บก่อน ยังไม่อัปโหลดขึ้นเซิร์ฟเวอร์
             showProfileImage(previewObjectUrl);
         });
 
         // =========================
         // Edit buttons
         // =========================
-        editProfileButton.addEventListener("click", startEditing);
 
+        // ปุ่ม EDIT USER PROFILE: เปิดโหมดแก้ไข แต่ไม่เลื่อนไปช่องชื่อ
+        editProfileButton.addEventListener("click", function () {
+            startEditing(false);
+        });
+
+        // ปุ่ม EDIT ข้าง DISPLAY NAME: เปิดโหมดแก้ไขและโฟกัสช่องชื่อ
         document.querySelectorAll('[data-edit="display-name"]').forEach(function (button) {
-            button.addEventListener("click", startEditing);
+            button.addEventListener("click", function () {
+                startEditing(true);
+            });
         });
 
         editUsernameButton.addEventListener("click", function () {
-            alert(profileText("usernameEditUnavailable"));
+            alert(profileText("usernameEditAlert"));
         });
 
         // =========================
@@ -628,7 +618,7 @@
 
                 displayProfile(profileData.user);
 
-                // อัปโหลดรูปเฉพาะเมื่อผู้ใช้เลือกรูปใหม่และกด Save
+                // อัปโหลดรูปเมื่อเลือกรูปใหม่และกด Save เท่านั้น
                 if (selectedAvatarFile) {
                     const formData = new FormData();
                     formData.append("profileImage", selectedAvatarFile);
@@ -667,10 +657,10 @@
         // Cancel editing
         // =========================
         cancelButton.addEventListener("click", function () {
-            // คืนค่าชื่อเดิม
+            // คืนชื่อเดิม
             displayNameInput.value = originalDisplayName;
 
-            // ล้างรูปที่เลือกไว้ แต่ยังไม่ได้บันทึก
+            // ทิ้งรูปใหม่ที่ยังไม่ได้บันทึก
             selectedAvatarFile = null;
             avatarInput.value = "";
 
@@ -679,13 +669,13 @@
                 previewObjectUrl = null;
             }
 
-            // คืนรูปโปรไฟล์เดิมจากเซิร์ฟเวอร์
+            // คืนรูปเดิมจากเซิร์ฟเวอร์
             showProfileImage(originalProfileImage);
 
             stopEditing();
         });
 
-        // Load profile when the page opens
+        // โหลดข้อมูลโปรไฟล์ตอนเปิดหน้า
         loadProfile();
     </script>
 
