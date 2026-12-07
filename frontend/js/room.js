@@ -44,7 +44,7 @@ let hasJoinedVoice = false;
 let localAudioStream = null;
 let isStartingVoice = false;
 
-// ป้องกันไม่ให้ออกจากห้องซ้ำหลายครั้ง
+// ป้องกันการออกจากห้องซ้ำหลายครั้ง
 let isLeavingRoom = false;
 
 // WebRTC
@@ -504,7 +504,7 @@ selfMicButton.addEventListener("click", toggleSelfMic);
 // ------------------------------
 
 async function startLocalVoice() {
-    if (isStartingVoice || localAudioStream) {
+    if (isStartingVoice || localAudioStream || isLeavingRoom) {
         return;
     }
 
@@ -655,7 +655,7 @@ function createPeerConnection(peerSocketId, peerUserId) {
 }
 
 async function createOfferIfNeeded(peerSocketId, peerUserId) {
-    if (!localAudioStream || !socket?.connected) {
+    if (!localAudioStream || !socket?.connected || isLeavingRoom) {
         return;
     }
 
@@ -1098,6 +1098,10 @@ function connectSocket() {
     socket = io();
 
     socket.on("connect", () => {
+        if (isLeavingRoom) {
+            return;
+        }
+
         hasJoinedVoice = false;
         socket.emit("joinRoom", roomId);
     });
@@ -1109,7 +1113,7 @@ function connectSocket() {
             return;
         }
 
-        if (!hasJoinedVoice) {
+        if (!hasJoinedVoice && !isLeavingRoom) {
             hasJoinedVoice = true;
             socket.emit("voiceJoin");
         }
@@ -1147,7 +1151,7 @@ function connectSocket() {
             }
         });
 
-        if (localAudioStream) {
+        if (localAudioStream && !isLeavingRoom) {
             for (const [peerSocketId, peer] of voicePeers.entries()) {
                 createOfferIfNeeded(peerSocketId, peer.userId);
             }
@@ -1155,7 +1159,7 @@ function connectSocket() {
     });
 
     socket.on("voiceUserJoined", (data) => {
-        if (!data?.socketId) {
+        if (!data?.socketId || isLeavingRoom) {
             return;
         }
 
@@ -1189,6 +1193,10 @@ function connectSocket() {
     });
 
     socket.on("voiceJoined", async () => {
+        if (isLeavingRoom) {
+            return;
+        }
+
         console.log("Joined voice chat");
         await startLocalVoice();
     });
@@ -1420,6 +1428,7 @@ async function leaveRoomAndGoLobby() {
         chatPolling = null;
     }
 
+    // แจ้ง Socket.IO ว่าออกจากห้องเสียงและห้อง
     if (socket && socket.connected) {
         socket.emit("voiceLeave");
         socket.emit("leaveRoom", roomId);
@@ -1453,7 +1462,7 @@ async function leaveRoomAndGoLobby() {
     }
 }
 
-// กดปุ่มออกจากห้อง
+// ปุ่มออกจากห้องของเว็บไซต์
 leaveButton.addEventListener("click", () => {
     messageElement.textContent = "Leaving room...";
     leaveRoomAndGoLobby();
@@ -1472,13 +1481,13 @@ history.pushState(
     currentRoomUrl
 );
 
-// เมื่อกด Back ให้คง URL ห้องไว้ชั่วคราว
-// แล้วออกจากห้องผ่านฟังก์ชันเดียวกับปุ่ม Leave
+// เมื่อกด Back ให้เรียกฟังก์ชันออกจากห้องเดียวกับปุ่ม Leave
 window.addEventListener("popstate", () => {
     if (isLeavingRoom) {
         return;
     }
 
+    // ใส่ history entry กลับไว้ระหว่างรอคำขอออกจากห้อง
     history.pushState(
         { roomPage: true },
         "",
@@ -1486,6 +1495,39 @@ window.addEventListener("popstate", () => {
     );
 
     leaveRoomAndGoLobby();
+});
+
+// ------------------------------
+// Handle Safari page navigation
+// ------------------------------
+
+// สำรองกรณี Safari ซ่อนหน้าเว็บระหว่างกด Back
+window.addEventListener("pagehide", () => {
+    if (isLeavingRoom) {
+        return;
+    }
+
+    isLeavingRoom = true;
+
+    if (chatPolling) {
+        clearInterval(chatPolling);
+        chatPolling = null;
+    }
+
+    stopLocalVoice();
+
+    // ส่งคำขอออกจากห้อง แม้ Safari กำลังเปลี่ยนหน้า
+    fetch(`/rooms/${encodeURIComponent(roomId)}/leave`, {
+        method: "POST",
+        credentials: "same-origin",
+        keepalive: true
+    }).catch((error) => {
+        console.error("Leave room on pagehide failed:", error);
+    });
+
+    if (socket) {
+        socket.disconnect();
+    }
 });
 
 // ------------------------------
