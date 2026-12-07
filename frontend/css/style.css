@@ -547,6 +547,10 @@ body {
     }
 }
 
+.advertisement {
+    overflow: hidden;
+}
+
 .advertisement img {
     display: block;
     width: 100%;
