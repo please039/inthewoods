@@ -286,7 +286,8 @@ const getRoomDetail = async (req, res) => {
                 message: "Invalid Room ID"
             });
         }
-
+        // Read room list from MongoDB
+        
         const room = await Room.findById(roomId)
             .select("-passwordHash")
             .populate("owner", "displayName profileImage")

@@ -43,6 +43,9 @@ let hasJoinedVoice = false;
 let localAudioStream = null;
 let isStartingVoice = false;
 
+// ป้องกันไม่ให้ระบบออกจากห้องซ้ำหลายครั้ง
+let isLeavingRoom = false;
+
 // WebRTC
 const peerConnections = new Map();
 const remoteAudioElements = new Map();
@@ -1313,7 +1316,7 @@ function displayChatMessage(message) {
 }
 
 async function loadMessages() {
-    if (isLoadingMessages) {
+    if (isLoadingMessages || isLeavingRoom) {
         return;
     }
 
@@ -1336,7 +1339,9 @@ async function loadMessages() {
 
         (result.messages || []).forEach(displayChatMessage);
     } catch (error) {
-        messageElement.textContent = error.message;
+        if (!isLeavingRoom) {
+            messageElement.textContent = error.message;
+        }
     } finally {
         isLoadingMessages = false;
     }
@@ -1344,6 +1349,10 @@ async function loadMessages() {
 
 chatForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    if (isLeavingRoom) {
+        return;
+    }
 
     const content = chatInput.value.trim();
 
@@ -1387,23 +1396,37 @@ chatForm.addEventListener("submit", async (event) => {
 // Leave room
 // ------------------------------
 
-leaveButton.addEventListener("click", async () => {
-    leaveButton.disabled = true;
-    messageElement.textContent = "Leaving room...";
+async function leaveRoomAndGoLobby() {
+    // ป้องกันการออกจากห้องซ้ำจากการกด Back และปุ่มออกห้อง
+    if (isLeavingRoom) {
+        return;
+    }
+
+    isLeavingRoom = true;
+
+    if (leaveButton) {
+        leaveButton.disabled = true;
+    }
+
+    if (chatPolling) {
+        clearInterval(chatPolling);
+        chatPolling = null;
+    }
+
+    if (socket && socket.connected) {
+        socket.emit("voiceLeave");
+        socket.emit("leaveRoom", roomId);
+    }
+
+    stopLocalVoice();
 
     try {
-        if (socket && socket.connected) {
-            socket.emit("voiceLeave");
-            socket.emit("leaveRoom", roomId);
-        }
-
-        stopLocalVoice();
-
         const response = await fetch(
             `/rooms/${encodeURIComponent(roomId)}/leave`,
             {
                 method: "POST",
-                credentials: "same-origin"
+                credentials: "same-origin",
+                keepalive: true
             }
         );
 
@@ -1412,20 +1435,38 @@ leaveButton.addEventListener("click", async () => {
         if (!response.ok) {
             throw new Error(result.message || "Could not leave room.");
         }
-
-        if (chatPolling) {
-            clearInterval(chatPolling);
-        }
-
+    } catch (error) {
+        console.error("Leave room failed:", error);
+    } finally {
         if (socket) {
             socket.disconnect();
         }
 
-        window.location.href = "/lobby";
-    } catch (error) {
-        messageElement.textContent = error.message;
-        leaveButton.disabled = false;
+        // replace จะไม่พาผู้ใช้ย้อนกลับเข้าหน้า Room ด้วยปุ่ม Back
+        window.location.replace("/lobby");
     }
+}
+
+// กดปุ่มออกจากห้อง
+leaveButton.addEventListener("click", () => {
+    messageElement.textContent = "Leaving room...";
+    leaveRoomAndGoLobby();
+});
+
+// ------------------------------
+// Handle browser Back button
+// ------------------------------
+
+// เพิ่มประวัติหน้าไว้หนึ่งจุด เพื่อให้ตรวจจับการกด Back ได้
+history.pushState(
+    { roomPage: true },
+    "",
+    window.location.href
+);
+
+// เมื่อผู้ใช้กด Back ให้ทำงานออกจากห้องเหมือนกดปุ่มออกห้อง
+window.addEventListener("popstate", () => {
+    leaveRoomAndGoLobby();
 });
 
 // ------------------------------
